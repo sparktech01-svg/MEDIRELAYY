@@ -80,7 +80,9 @@ export default function HospitalLabReports() {
       if (file) {
         try {
           docPath = await uploadDocument(file, patient.medi_relay_id, "lab");
-        } catch {
+          console.log("[MediRelay] 📁 Document successfully stored in Supabase Storage:", docPath);
+        } catch (storageErr) {
+          console.error("[MediRelay] ❌ Storage upload failed:", storageErr);
           docPath = "lab-report-manual.pdf";
         }
       }
