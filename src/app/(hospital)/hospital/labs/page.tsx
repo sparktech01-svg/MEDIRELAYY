@@ -43,14 +43,11 @@ export default function HospitalLabReports() {
     setExtracting(true);
 
     try {
+      const form = new FormData();
+      form.append("file", selectedFile);
       const resp = await fetch("/api/ai/extract-lab-report", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          document_url: selectedFile.name,
-          file_name: selectedFile.name,
-          mime_type: selectedFile.type,
-        }),
+        body: form,
       });
 
       const data = await resp.json();

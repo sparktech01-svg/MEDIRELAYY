@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 
 interface ExtractedParameter {
   parameter_name: string | null;
@@ -23,54 +22,46 @@ interface ExtractionResult {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
     const geminiApiKey = process.env.GEMINI_API_KEY;
+    const contentType = req.headers.get("content-type") || "";
 
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      auth: { persistSession: false },
-    });
+    let fileBytes: ArrayBuffer | null = null;
+    let mimeType = "application/octet-stream";
+    let fileName = "report";
 
-    const body = await req.json();
-    const { document_url, file_name, mime_type } = body as {
-      document_url?: string;
-      file_name?: string;
-      mime_type?: string;
-    };
-
-    if (!document_url) {
-      return NextResponse.json({ error: "document_url is required" }, { status: 400 });
-    }
-
-    let fileData: ArrayBuffer | null = null;
-    let contentType = mime_type || "application/octet-stream";
-
-    const pathParts = document_url.split("/object/medical-documents/");
-    const objectPath = pathParts.length > 1 ? pathParts[1] : document_url.split("medical-documents/").pop();
-
-    if (objectPath && !document_url.startsWith("http")) {
-      const { data, error } = await supabase.storage.from("medical-documents").download(objectPath);
-      if (!error && data) {
-        fileData = await data.arrayBuffer();
+    // Accept multipart/form-data (file bytes) OR JSON (Supabase URL)
+    if (contentType.includes("multipart/form-data")) {
+      const form = await req.formData();
+      const file = form.get("file") as File | null;
+      if (file) {
+        fileBytes = await file.arrayBuffer();
+        mimeType = file.type || "image/jpeg";
+        fileName = file.name;
       }
     } else {
-      try {
-        const resp = await fetch(document_url);
-        if (resp.ok) {
-          fileData = await resp.arrayBuffer();
-          contentType = resp.headers.get("Content-Type") || contentType;
+      // JSON path: download from Supabase storage URL
+      const body = await req.json();
+      fileName = body.file_name || "report";
+      mimeType = body.mime_type || "application/octet-stream";
+      if (body.document_url && body.document_url.startsWith("http")) {
+        try {
+          const resp = await fetch(body.document_url);
+          if (resp.ok) {
+            fileBytes = await resp.arrayBuffer();
+            mimeType = resp.headers.get("Content-Type") || mimeType;
+          }
+        } catch {
+          // fall through to fallback
         }
-      } catch {
-        // Continue to fallback
       }
     }
 
     let extraction: ExtractionResult;
 
-    if (geminiApiKey && fileData) {
-      extraction = await extractWithGemini(geminiApiKey, fileData, contentType);
+    if (geminiApiKey && fileBytes) {
+      extraction = await extractWithGemini(geminiApiKey, fileBytes, mimeType);
     } else {
-      extraction = generateFallbackExtraction(file_name || "report");
+      extraction = generateFallbackExtraction(fileName);
     }
 
     return NextResponse.json({ ok: true, extraction });
@@ -113,7 +104,7 @@ Rules:
 - Set confidence "low" for any value that is partially obscured or unclear.
 - Do NOT generate diagnoses or medical interpretations.`;
 
-  const models = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"];
+  const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-2.5-flash-lite"];
 
   for (const model of models) {
     try {
@@ -164,7 +155,7 @@ function generateFallbackExtraction(fileName: string): ExtractionResult {
       "laboratory_name",
       "test_name",
       "parameters",
-      "Manual review recommended",
+      "Manual review recommended — GEMINI_API_KEY not configured",
     ],
   };
 }
