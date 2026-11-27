@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   const logs: { level: "log" | "warn" | "error"; msg: string }[] = [];
   const log   = (msg: string) => { console.log(msg);   logs.push({ level: "log",   msg }); };

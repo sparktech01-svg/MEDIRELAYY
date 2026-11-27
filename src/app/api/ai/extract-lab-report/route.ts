@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+export const maxDuration = 60; // Allow Vercel functions up to 60s for multimodal vision extraction
+export const dynamic = "force-dynamic";
+
 interface ExtractedParameter {
   parameter_name: string | null;
   measured_value: string | null;
@@ -163,15 +166,19 @@ Rules:
 
       if (resp.ok) {
         const json = await resp.json();
-        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        let text = json?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        // Clean markdown code blocks if returned
+        text = text.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/i, "").trim();
         const parsed = JSON.parse(text);
         if (!parsed.uncertain_fields) parsed.uncertain_fields = [];
         if (!parsed.parameters) parsed.parameters = [];
         return parsed;
       } else {
-        log(`[MediRelay] ⚠️  Model ${model} returned HTTP ${resp.status}`);
+        const errText = await resp.text();
+        log(`[MediRelay] ⚠️  Model ${model} returned HTTP ${resp.status}: ${errText.slice(0, 100)}`);
       }
-    } catch {
+    } catch (modelErr) {
+      log(`[MediRelay] ⚠️  Model ${model} error: ${String(modelErr)}`);
       // try next model
     }
   }
