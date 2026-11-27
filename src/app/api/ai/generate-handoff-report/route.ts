@@ -177,11 +177,10 @@ ${JSON.stringify(data, null, 2)}`;
 
   // Candidate models in fallback order
   const models = [
+    "gemini-3.5-flash-lite", // ⚡ Ultra-fast (~1.4s), high capacity
+    "gemini-3.1-flash-lite", // ⚡ Fast (~4s) fallback
     "gemini-3.5-flash",
     "gemini-flash-latest",
-    "gemini-3.8-flash",
-    "gemini-3.7-flash",
-    "gemini-3.5-flash-lite",
   ];
 
   for (const model of models) {
