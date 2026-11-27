@@ -7,6 +7,13 @@ export async function POST(req: NextRequest) {
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
     const geminiApiKey = process.env.GEMINI_API_KEY;
 
+    // ── ENV diagnostics ───────────────────────────────────────────────────────
+    console.log("[MediRelay] generate-handoff-report called");
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL)              console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_URL is NOT set");
+    if (!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)  console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is NOT set");
+    if (!geminiApiKey) console.warn( "[MediRelay] ⚠️  GEMINI_API_KEY is NOT set — will use local text summary, NO AI narration");
+    else               console.log( "[MediRelay] ✅ GEMINI_API_KEY found (length: " + geminiApiKey.length + ")");
+
     const supabase = createClient(supabaseUrl, supabaseKey, {
       auth: { persistSession: false },
     });
@@ -50,6 +57,7 @@ export async function POST(req: NextRequest) {
 
     if (geminiApiKey) {
       try {
+        console.log("[MediRelay] 🤖 Calling Gemini to narrate handoff report...");
         summaryText = await summarizeWithGemini(geminiApiKey, {
           patient,
           consultations,
@@ -58,10 +66,14 @@ export async function POST(req: NextRequest) {
           imagingReports,
           appointments,
         });
-      } catch {
+        console.log("[MediRelay] ✅ Gemini handoff summary generated successfully");
+      } catch (geminiErr) {
+        console.error("[MediRelay] ❌ Gemini handoff FAILED:", geminiErr);
+        console.warn("[MediRelay] ⚠️  Falling back to local text summary");
         summaryText = buildLocalSummary({ patient, consultations, prescriptions, labReports, imagingReports, appointments });
       }
     } else {
+      console.warn("[MediRelay] ⚠️  No GEMINI_API_KEY — using local text summary (no AI narration)");
       summaryText = buildLocalSummary({ patient, consultations, prescriptions, labReports, imagingReports, appointments });
     }
 
@@ -162,6 +174,7 @@ ${JSON.stringify(data, null, 2)}`;
 
   for (const model of models) {
     try {
+      console.log(`[MediRelay] 🔄 Trying Gemini model: ${model}`);
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {

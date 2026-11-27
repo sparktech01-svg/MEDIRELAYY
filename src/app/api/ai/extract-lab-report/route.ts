@@ -23,7 +23,16 @@ interface ExtractionResult {
 export async function POST(req: NextRequest) {
   try {
     const geminiApiKey = process.env.GEMINI_API_KEY;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     const contentType = req.headers.get("content-type") || "";
+
+    // ── ENV diagnostics ───────────────────────────────────────────────────────
+    console.log("[MediRelay] extract-lab-report called");
+    if (!supabaseUrl)  console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_URL is NOT set");
+    if (!supabaseKey)  console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is NOT set");
+    if (!geminiApiKey) console.warn( "[MediRelay] ⚠️  GEMINI_API_KEY is NOT set — will use local fallback, NO AI extraction");
+    else               console.log( "[MediRelay] ✅ GEMINI_API_KEY found (length: " + geminiApiKey.length + ")");
 
     let fileBytes: ArrayBuffer | null = null;
     let mimeType = "application/octet-stream";
@@ -59,8 +68,18 @@ export async function POST(req: NextRequest) {
     let extraction: ExtractionResult;
 
     if (geminiApiKey && fileBytes) {
-      extraction = await extractWithGemini(geminiApiKey, fileBytes, mimeType);
+      console.log(`[MediRelay] 🤖 Sending ${(fileBytes.byteLength / 1024).toFixed(1)} KB to Gemini (mime: ${mimeType})`);
+      try {
+        extraction = await extractWithGemini(geminiApiKey, fileBytes, mimeType);
+        console.log(`[MediRelay] ✅ Gemini extraction succeeded — ${extraction.parameters?.length ?? 0} parameters found`);
+      } catch (geminiErr) {
+        console.error("[MediRelay] ❌ Gemini extraction FAILED:", geminiErr);
+        extraction = generateFallbackExtraction(fileName);
+        console.warn("[MediRelay] ⚠️  Falling back to local stub extraction");
+      }
     } else {
+      if (!geminiApiKey) console.warn("[MediRelay] ⚠️  Skipping Gemini — no API key. Using local fallback.");
+      if (!fileBytes)    console.warn("[MediRelay] ⚠️  Skipping Gemini — no file bytes received. Using local fallback.");
       extraction = generateFallbackExtraction(fileName);
     }
 
@@ -108,6 +127,7 @@ Rules:
 
   for (const model of models) {
     try {
+      console.log(`[MediRelay] 🔄 Trying Gemini model: ${model}`);
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
