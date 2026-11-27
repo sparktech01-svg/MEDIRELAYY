@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Microscope, Upload, Sparkles, Check, Plus, Trash2, Search } from "lucide-react";
-import { searchPatientByMR, uploadLabReport, uploadDocument } from "@/lib/api";
+import { searchPatientByMR, uploadLabReport, uploadDocument, replayServerLogs } from "@/lib/api";
 import type { Patient } from "@/types";
 import { Toast, Spinner } from "@/components/ui";
 
@@ -51,6 +51,7 @@ export default function HospitalLabReports() {
       });
 
       const data = await resp.json();
+      replayServerLogs(data.logs);
       if (data.ok && data.extraction) {
         const ext = data.extraction;
         if (ext.test_name) setTestName(ext.test_name);

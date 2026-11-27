@@ -542,3 +542,16 @@ export function initials(name: string): string {
     .join("")
     .toUpperCase();
 }
+
+export interface ServerLogEntry {
+  level: "log" | "warn" | "error";
+  msg: string;
+}
+
+/** Replay server-side API diagnostics in the browser DevTools console. */
+export function replayServerLogs(logs?: ServerLogEntry[]) {
+  if (!logs?.length) return;
+  for (const entry of logs) {
+    console[entry.level](entry.msg);
+  }
+}

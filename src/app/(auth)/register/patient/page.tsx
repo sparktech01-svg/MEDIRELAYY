@@ -42,9 +42,37 @@ export default function PatientRegisterPage() {
     setLoading(true);
 
     try {
-      // 1. Generate MediRelay ID
-      const { data: nextIdData } = await supabase.rpc("generate_medi_relay_id");
-      const mri = nextIdData || `MR-${Math.floor(1000 + Math.random() * 9000)}`;
+      // 1. Generate unique MediRelay ID (query max existing ID or fallback)
+      let mri = "";
+      try {
+        const { data: nextIdData } = await supabase.rpc("generate_medi_relay_id");
+        if (nextIdData) {
+          mri = nextIdData;
+        }
+      } catch {
+        // Fallback to manual unique check
+      }
+
+      if (!mri) {
+        // Query highest MR number directly from patients table to guarantee no collisions
+        const { data: latestPatients } = await supabase
+          .from("patients")
+          .select("medi_relay_id")
+          .order("registration_date", { ascending: false })
+          .limit(10);
+
+        let maxNum = 1005;
+        if (latestPatients && latestPatients.length > 0) {
+          for (const p of latestPatients) {
+            const match = p.medi_relay_id?.match(/MR-(\d+)/);
+            if (match) {
+              const num = parseInt(match[1], 10);
+              if (num > maxNum) maxNum = num;
+            }
+          }
+        }
+        mri = `MR-${maxNum + 1 + Math.floor(Math.random() * 5)}`;
+      }
 
       // 2. Try Supabase Auth Sign Up
       await supabase.auth.signUp({

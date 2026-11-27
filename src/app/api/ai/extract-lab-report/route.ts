@@ -21,6 +21,12 @@ interface ExtractionResult {
 }
 
 export async function POST(req: NextRequest) {
+  // Collects messages sent to both server console AND returned to browser console
+  const logs: { level: "log" | "warn" | "error"; msg: string }[] = [];
+  const log   = (msg: string) => { console.log(msg);   logs.push({ level: "log",   msg }); };
+  const warn  = (msg: string) => { console.warn(msg);  logs.push({ level: "warn",  msg }); };
+  const error = (msg: string) => { console.error(msg); logs.push({ level: "error", msg }); };
+
   try {
     const geminiApiKey = process.env.GEMINI_API_KEY;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -28,11 +34,11 @@ export async function POST(req: NextRequest) {
     const contentType = req.headers.get("content-type") || "";
 
     // ── ENV diagnostics ───────────────────────────────────────────────────────
-    console.log("[MediRelay] extract-lab-report called");
-    if (!supabaseUrl)  console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_URL is NOT set");
-    if (!supabaseKey)  console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is NOT set");
-    if (!geminiApiKey) console.warn( "[MediRelay] ⚠️  GEMINI_API_KEY is NOT set — will use local fallback, NO AI extraction");
-    else               console.log( "[MediRelay] ✅ GEMINI_API_KEY found (length: " + geminiApiKey.length + ")");
+    log("[MediRelay] extract-lab-report called");
+    if (!supabaseUrl)  error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_URL is NOT set");
+    if (!supabaseKey)  error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is NOT set");
+    if (!geminiApiKey) warn( "[MediRelay] ⚠️  GEMINI_API_KEY is NOT set — will use local fallback, NO AI extraction");
+    else               log(  "[MediRelay] ✅ GEMINI_API_KEY found (length: " + geminiApiKey.length + ")");
 
     let fileBytes: ArrayBuffer | null = null;
     let mimeType = "application/octet-stream";
@@ -68,32 +74,33 @@ export async function POST(req: NextRequest) {
     let extraction: ExtractionResult;
 
     if (geminiApiKey && fileBytes) {
-      console.log(`[MediRelay] 🤖 Sending ${(fileBytes.byteLength / 1024).toFixed(1)} KB to Gemini (mime: ${mimeType})`);
+      log(`[MediRelay] 🤖 Sending ${(fileBytes.byteLength / 1024).toFixed(1)} KB to Gemini (mime: ${mimeType})`);
       try {
-        extraction = await extractWithGemini(geminiApiKey, fileBytes, mimeType);
-        console.log(`[MediRelay] ✅ Gemini extraction succeeded — ${extraction.parameters?.length ?? 0} parameters found`);
+        extraction = await extractWithGemini(geminiApiKey, fileBytes, mimeType, log);
+        log(`[MediRelay] ✅ Gemini extraction succeeded — ${extraction.parameters?.length ?? 0} parameters found`);
       } catch (geminiErr) {
-        console.error("[MediRelay] ❌ Gemini extraction FAILED:", geminiErr);
+        error("[MediRelay] ❌ Gemini extraction FAILED: " + String(geminiErr));
         extraction = generateFallbackExtraction(fileName);
-        console.warn("[MediRelay] ⚠️  Falling back to local stub extraction");
+        warn("[MediRelay] ⚠️  Falling back to local stub extraction");
       }
     } else {
-      if (!geminiApiKey) console.warn("[MediRelay] ⚠️  Skipping Gemini — no API key. Using local fallback.");
-      if (!fileBytes)    console.warn("[MediRelay] ⚠️  Skipping Gemini — no file bytes received. Using local fallback.");
+      if (!geminiApiKey) warn("[MediRelay] ⚠️  Skipping Gemini — no API key. Using local fallback.");
+      if (!fileBytes)    warn("[MediRelay] ⚠️  Skipping Gemini — no file bytes received. Using local fallback.");
       extraction = generateFallbackExtraction(fileName);
     }
 
-    return NextResponse.json({ ok: true, extraction });
+    return NextResponse.json({ ok: true, extraction, logs });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: message, logs }, { status: 500 });
   }
 }
 
 async function extractWithGemini(
   apiKey: string,
   fileData: ArrayBuffer,
-  contentType: string
+  contentType: string,
+  log: (msg: string) => void = console.log
 ): Promise<ExtractionResult> {
   const bytes = new Uint8Array(fileData);
   let binary = "";
@@ -127,7 +134,7 @@ Rules:
 
   for (const model of models) {
     try {
-      console.log(`[MediRelay] 🔄 Trying Gemini model: ${model}`);
+      log(`[MediRelay] 🔄 Trying Gemini model: ${model}`);
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
@@ -152,6 +159,8 @@ Rules:
         if (!parsed.uncertain_fields) parsed.uncertain_fields = [];
         if (!parsed.parameters) parsed.parameters = [];
         return parsed;
+      } else {
+        log(`[MediRelay] ⚠️  Model ${model} returned HTTP ${resp.status}`);
       }
     } catch {
       // try next model

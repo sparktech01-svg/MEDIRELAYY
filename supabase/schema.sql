@@ -238,15 +238,25 @@ CREATE TABLE IF NOT EXISTS medical_handoff_reports (
 );
 
 -- SEQUENCE FOR MEDI-RELAY ID
-CREATE SEQUENCE IF NOT EXISTS medi_relay_id_seq START 1001;
+-- Start at 1006 because demo seed patients occupy MR-1001 through MR-1005
+CREATE SEQUENCE IF NOT EXISTS medi_relay_id_seq START 1006;
+ALTER SEQUENCE medi_relay_id_seq RESTART WITH 1006;
 
 CREATE OR REPLACE FUNCTION generate_medi_relay_id()
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER AS $$
 DECLARE
   next_val bigint;
+  candidate text;
+  exists_already boolean;
 BEGIN
-  SELECT nextval('medi_relay_id_seq') INTO next_val;
-  RETURN 'MR-' || next_val::text;
+  LOOP
+    SELECT nextval('medi_relay_id_seq') INTO next_val;
+    candidate := 'MR-' || next_val::text;
+    SELECT EXISTS(SELECT 1 FROM patients WHERE medi_relay_id = candidate) INTO exists_already;
+    IF NOT exists_already THEN
+      RETURN candidate;
+    END IF;
+  END LOOP;
 END;
 $$;
 
@@ -278,10 +288,10 @@ BEGIN
   END LOOP;
 END $$;
 
--- STORAGE BUCKET
+-- STORAGE BUCKET (public: true to allow simple viewing and downloads)
 INSERT INTO storage.buckets (id, name, public)
-VALUES ('medical-documents', 'medical-documents', false)
-ON CONFLICT (id) DO NOTHING;
+VALUES ('medical-documents', 'medical-documents', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
 
 DROP POLICY IF EXISTS "md_storage_all" ON storage.objects;
 CREATE POLICY "md_storage_all" ON storage.objects FOR ALL TO anon, authenticated USING (bucket_id = 'medical-documents') WITH CHECK (bucket_id = 'medical-documents');

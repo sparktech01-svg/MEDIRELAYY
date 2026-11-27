@@ -22,6 +22,7 @@ import {
   fetchTimeline,
   formatDate,
   calculateAge,
+  replayServerLogs,
 } from "@/lib/api";
 import type { Patient, Consultation, Prescription, LabReport, ImagingReport, TimelineEntry } from "@/types";
 import { Spinner, Modal, Badge } from "@/components/ui";
@@ -87,6 +88,7 @@ export default function HospitalPatientRecordDetail({
         body: JSON.stringify({ patient_id: patient.id }),
       });
       const data = await resp.json();
+      replayServerLogs(data.logs);
       setHandoffText(data.summary_text || "Failed to generate summary");
     } catch {
       setHandoffText("Error invoking AI handoff generator.");

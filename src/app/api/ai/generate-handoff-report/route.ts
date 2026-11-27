@@ -2,17 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
 export async function POST(req: NextRequest) {
+  const logs: { level: "log" | "warn" | "error"; msg: string }[] = [];
+  const log   = (msg: string) => { console.log(msg);   logs.push({ level: "log",   msg }); };
+  const warn  = (msg: string) => { console.warn(msg);  logs.push({ level: "warn",  msg }); };
+  const error = (msg: string) => { console.error(msg); logs.push({ level: "error", msg }); };
+
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!;
     const geminiApiKey = process.env.GEMINI_API_KEY;
 
     // ── ENV diagnostics ───────────────────────────────────────────────────────
-    console.log("[MediRelay] generate-handoff-report called");
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL)              console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_URL is NOT set");
-    if (!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)  console.error("[MediRelay] ❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is NOT set");
-    if (!geminiApiKey) console.warn( "[MediRelay] ⚠️  GEMINI_API_KEY is NOT set — will use local text summary, NO AI narration");
-    else               console.log( "[MediRelay] ✅ GEMINI_API_KEY found (length: " + geminiApiKey.length + ")");
+    log("[MediRelay] generate-handoff-report called");
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL)             warn("[MediRelay] ⚠️  NEXT_PUBLIC_SUPABASE_URL is NOT set");
+    if (!process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) warn("[MediRelay] ⚠️  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY is NOT set");
+    if (!geminiApiKey) warn("[MediRelay] ⚠️  GEMINI_API_KEY is NOT set — will use local text summary, NO AI narration");
+    else               log( "[MediRelay] ✅ GEMINI_API_KEY found (length: " + geminiApiKey.length + ")");
 
     const supabase = createClient(supabaseUrl, supabaseKey, {
       auth: { persistSession: false },
@@ -57,23 +62,18 @@ export async function POST(req: NextRequest) {
 
     if (geminiApiKey) {
       try {
-        console.log("[MediRelay] 🤖 Calling Gemini to narrate handoff report...");
+        log("[MediRelay] 🤖 Calling Gemini to narrate handoff report...");
         summaryText = await summarizeWithGemini(geminiApiKey, {
-          patient,
-          consultations,
-          prescriptions,
-          labReports,
-          imagingReports,
-          appointments,
-        });
-        console.log("[MediRelay] ✅ Gemini handoff summary generated successfully");
+          patient, consultations, prescriptions, labReports, imagingReports, appointments,
+        }, log);
+        log("[MediRelay] ✅ Gemini handoff summary generated successfully");
       } catch (geminiErr) {
-        console.error("[MediRelay] ❌ Gemini handoff FAILED:", geminiErr);
-        console.warn("[MediRelay] ⚠️  Falling back to local text summary");
+        error("[MediRelay] ❌ Gemini handoff FAILED: " + String(geminiErr));
+        warn("[MediRelay] ⚠️  Falling back to local text summary");
         summaryText = buildLocalSummary({ patient, consultations, prescriptions, labReports, imagingReports, appointments });
       }
     } else {
-      console.warn("[MediRelay] ⚠️  No GEMINI_API_KEY — using local text summary (no AI narration)");
+      warn("[MediRelay] ⚠️  No GEMINI_API_KEY — using local text summary (no AI narration)");
       summaryText = buildLocalSummary({ patient, consultations, prescriptions, labReports, imagingReports, appointments });
     }
 
@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
       appointments_count: appointments?.length || 0,
     };
 
-    const { data: saved, error } = await supabase.from("medical_handoff_reports").insert({
+    const { data: saved, error: insertErr } = await supabase.from("medical_handoff_reports").insert({
       patient_id,
       medi_relay_id: patient.medi_relay_id,
       summary: summaryJson,
@@ -107,10 +107,12 @@ export async function POST(req: NextRequest) {
       summary_text: summaryText,
       missing_info: missingInfo,
       summary: summaryJson,
+      logs,
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ error: message }, { status: 500 });
+    error(`[MediRelay] ❌ Unhandled error in generate-handoff-report: ${message}`);
+    return NextResponse.json({ error: message, logs }, { status: 500 });
   }
 }
 
@@ -163,7 +165,8 @@ function buildLocalSummary(data: {
 
 async function summarizeWithGemini(
   apiKey: string,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  log: (msg: string) => void = console.log
 ): Promise<string> {
   const prompt = `You are a medical summary assistant. Organize the following patient clinical records into a clear, structured medical handoff summary. Return plain text only. Do not diagnose or prescribe.
 PATIENT RECORDS:
@@ -174,7 +177,7 @@ ${JSON.stringify(data, null, 2)}`;
 
   for (const model of models) {
     try {
-      console.log(`[MediRelay] 🔄 Trying Gemini model: ${model}`);
+      log(`[MediRelay] 🔄 Trying Gemini model: ${model}`);
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
@@ -191,6 +194,8 @@ ${JSON.stringify(data, null, 2)}`;
         const json = await resp.json();
         const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) return text;
+      } else {
+        log(`[MediRelay] ⚠️  Model ${model} returned HTTP ${resp.status}`);
       }
     } catch {
       // try next model
