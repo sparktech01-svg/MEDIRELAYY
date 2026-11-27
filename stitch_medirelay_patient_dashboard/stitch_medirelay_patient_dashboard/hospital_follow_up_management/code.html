@@ -1,0 +1,260 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Follow-up Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <a href="../hospital-dashboard/HospitalDashboard.html" class="p-1.5 -ml-1.5 rounded-xl hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="font-headline font-bold text-lg text-light-on-surface leading-tight">Patient Follow-ups</h1>
+          <p class="text-[11px] text-light-on-surface-variant leading-none">Metro Hospital OPD Schedules</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="alert(&#39;Opening new appointment scheduler modal&#39;);" class="bg-primary text-on-primary text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs hover:bg-primary/95 transition">
+          <span class="material-symbols-outlined text-[16px]">add</span>
+          <span>Schedule</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary Metrics Row -->
+    <div class="px-5 pb-3 grid grid-cols-3 gap-2 text-center text-xs">
+      <div class="bg-light-surface border border-light-outline/70 p-2.5 rounded-2xl shadow-2xs">
+        <span class="text-[10px] text-light-on-surface-variant block font-semibold uppercase">Today&#39;s</span>
+        <span class="font-headline font-bold text-base text-primary">14 Visits</span>
+      </div>
+      <div class="bg-light-surface border border-primary/30 p-2.5 rounded-2xl shadow-2xs ring-1 ring-primary/20">
+        <span class="text-[10px] text-primary block font-semibold uppercase">Upcoming</span>
+        <span class="font-headline font-bold text-base text-light-on-surface">42 Visits</span>
+      </div>
+      <div class="bg-light-surface border border-light-outline/70 p-2.5 rounded-2xl shadow-2xs">
+        <span class="text-[10px] text-light-on-surface-variant block font-semibold uppercase">Completed</span>
+        <span class="font-headline font-bold text-base text-success">86 Visits</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-5">
+
+    <!-- Active High-Priority Follow-up: Priya Sharma (MR-1001) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline font-bold text-sm text-light-on-surface">Upcoming Scheduled Appointments</h3>
+        <span class="text-xs text-primary font-semibold">October 2026</span>
+      </div>
+
+      <!-- Follow-up Card 1: Priya Sharma -->
+      <div class="bg-light-surface border-2 border-primary/30 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsKezSOSWe7v3pXZBkGffo3iYiOzEaBXI0krwG8GKd_9RbbrfMiW7td_jAKFVz1ULumh5O6ErmlMb-P_Rt3Er-ssTUTsDk--Aax1cYHHaghfkBrCae2hyhbXySkIQn1fRCBqqs_eQjXBiZQzarLdcaoCrbM_zvvTCvDLb8QnQ2diRRXf_NQ_3RWK7hdYYZK5WKNZWpgmn922d7C7pXNjv98NiVA_dyzSQsQY5l55zIlbs7SA" alt="Priya Sharma" class="w-12 h-12 rounded-xl object-cover border border-light-outline">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h4 class="font-headline font-bold text-sm text-light-on-surface">Priya Sharma</h4>
+                <span class="text-[10px] font-mono font-bold bg-primary-container text-primary px-1.5 py-0.5 rounded">MR-1001</span>
+              </div>
+              <p class="text-xs text-light-on-surface-variant">Attending: <strong class="text-light-on-surface">Dr. Ananya Rao</strong></p>
+              <p class="text-[11px] text-light-on-surface-variant mt-0.5">Purpose: Post-treatment symptom evaluation</p>
+            </div>
+          </div>
+          <span class="bg-success-container text-success text-[10px] font-bold px-2.5 py-1 rounded-full">
+            Confirmed
+          </span>
+        </div>
+
+        <div class="bg-light-surface-container-low rounded-xl p-3 grid grid-cols-2 gap-2 text-xs border border-light-outline/60">
+          <div>
+            <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Appointment Date</span>
+            <span class="font-mono font-bold text-light-on-surface">25 Oct 2026</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Time Slot</span>
+            <span class="font-mono font-bold text-light-on-surface">10:30 AM • OPD Rm 204</span>
+          </div>
+        </div>
+
+        <!-- Appointment Action Controls: Edit, Cancel, Reminder Notice -->
+        <div class="pt-1 flex items-center justify-between gap-2 border-t border-light-surface-container">
+          <button onclick="alert(&#39;Editing appointment time for Priya Sharma&#39;);" class="flex-1 bg-light-surface-container hover:bg-light-surface-container-high text-primary font-semibold text-xs py-2 rounded-xl flex items-center justify-center gap-1 transition">
+            <span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+            <span>Edit Time</span>
+          </button>
+          <button onclick="if(confirm(&#39;Cancel this follow-up appointment?&#39;)){alert(&#39;Appointment cancelled. Patient notified.&#39;);}" class="flex-1 bg-light-surface-container hover:bg-error-container hover:text-error text-light-on-surface-variant font-semibold text-xs py-2 rounded-xl flex items-center justify-center gap-1 transition">
+            <span class="material-symbols-outlined text-[16px]">cancel</span>
+            <span>Cancel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Follow-up Card 2: Arjun Singhania -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-secondary-container text-secondary flex items-center justify-center font-headline font-bold text-sm">
+              AS
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h4 class="font-headline font-bold text-sm text-light-on-surface">Arjun Singhania</h4>
+                <span class="text-[10px] font-mono font-bold bg-light-surface-container text-light-on-surface-variant px-1.5 py-0.5 rounded">MR-1088</span>
+              </div>
+              <p class="text-xs text-light-on-surface-variant">Attending: <strong class="text-light-on-surface">Dr. Siddharth Kapoor</strong></p>
+              <p class="text-[11px] text-light-on-surface-variant mt-0.5">Purpose: Post-orthopedic plaster removal review</p>
+            </div>
+          </div>
+          <span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-full">
+            In 4 Days
+          </span>
+        </div>
+
+        <div class="bg-light-surface-container-low rounded-xl p-3 grid grid-cols-2 gap-2 text-xs border border-light-outline/60">
+          <div>
+            <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Appointment Date</span>
+            <span class="font-mono font-bold text-light-on-surface">26 Oct 2026</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Time Slot</span>
+            <span class="font-mono font-bold text-light-on-surface">02:15 PM • Ortho OPD</span>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-between gap-2 border-t border-light-surface-container">
+          <button class="flex-1 bg-light-surface-container text-primary font-semibold text-xs py-2 rounded-xl flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">edit_calendar</span>
+            <span>Edit Time</span>
+          </button>
+          <button class="flex-1 bg-light-surface-container text-light-on-surface-variant font-semibold text-xs py-2 rounded-xl flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">cancel</span>
+            <span>Cancel</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Completed Consultations Log -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline font-bold text-sm text-light-on-surface">Completed Appointments Log</h3>
+        <span class="text-xs text-light-on-surface-variant">This Week</span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <h5 class="text-xs font-bold text-light-on-surface">Priya Sharma • General Consultation</h5>
+            <p class="text-[11px] text-light-on-surface-variant">15 Oct 2026, 04:00 PM • Dr. Ananya Rao</p>
+          </div>
+          <span class="text-[10px] font-bold text-success bg-success-container px-2 py-0.5 rounded-full">Completed</span>
+        </div>
+
+        <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <h5 class="text-xs font-bold text-light-on-surface">Meera Sen • Dermatology Review</h5>
+            <p class="text-[11px] text-light-on-surface-variant">14 Oct 2026, 11:30 AM • Dr. R. Iyer</p>
+          </div>
+          <span class="text-[10px] font-bold text-success bg-success-container px-2 py-0.5 rounded-full">Completed</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hospital Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-3 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-center">
+      <a href="../hospital-dashboard/HospitalDashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </a>
+      <a href="../patient-search/PatientSearch.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">person_search</span>
+        <span class="text-[10px] font-semibold">Patients</span>
+      </a>
+      <a href="../patient-medical-record/PatientMedicalRecord.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">clinical_notes</span>
+        <span class="text-[10px] font-semibold">Records</span>
+      </a>
+      <a href="../followup-management/FollowupManagement.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">event_repeat</span>
+        <span class="text-[10px] font-bold">Follow-ups</span>
+      </a>
+      <a href="../hospital-profile/HospitalProfile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">more_horiz</span>
+        <span class="text-[10px] font-semibold">More</span>
+      </a>
+    </div>
+  </nav>
+
+
+
+</body></html>

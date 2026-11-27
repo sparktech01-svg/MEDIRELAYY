@@ -1,0 +1,201 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay — App Splash</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background: linear-gradient(180deg, #1769AA 0%, #0F4C7A 60%, #0A3657 100%);
+    }
+    @keyframes heartbeat {
+      0% { transform: scale(1); }
+      14% { transform: scale(1.12); }
+      28% { transform: scale(1); }
+      42% { transform: scale(1.18); }
+      70% { transform: scale(1); }
+    }
+    .animate-heartbeat {
+      animation: heartbeat 2.2s infinite ease-in-out;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.15); }
+    }
+    .animate-glow {
+      animation: pulseGlow 3s infinite ease-in-out;
+    }
+    @keyframes ekgDraw {
+      0% { stroke-dashoffset: 400; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .ekg-line {
+      stroke-dasharray: 400;
+      animation: ekgDraw 2.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-white font-body min-h-[884px] flex flex-col justify-between p-6 relative overflow-hidden select-none" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Subtle Medical Grid Background Overlay -->
+  <div class="absolute inset-0 opacity-[0.04] pointer-events-none" style="background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px); background-size: 28px 28px;"></div>
+
+  <!-- Ambient Glow Blobs -->
+  <div class="absolute -top-20 -left-20 w-72 h-72 bg-sky-400/20 rounded-full blur-3xl pointer-events-none animate-glow"></div>
+  <div class="absolute -bottom-24 -right-20 w-80 h-80 bg-teal-400/15 rounded-full blur-3xl pointer-events-none animate-glow" style="animation-delay: 1.5s;"></div>
+
+  <!-- Android System Status Bar (White icons on dark gradient) -->
+  <header class="w-full flex items-center justify-between pt-2 text-white/90 text-xs font-semibold relative z-10">
+    <span>9:41</span>
+    <div class="flex items-center gap-1.5 text-white/80">
+      <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+      <span class="material-symbols-outlined text-[16px]">wifi</span>
+      <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+    </div>
+  </header>
+
+  <!-- Center Hero: MediRelay Identity with Medical Heart & EKG Wave -->
+  <main class="flex-1 flex flex-col items-center justify-center text-center relative z-10 px-2">
+
+    <!-- Glowing Heart & Logo Emblem -->
+    <div class="relative mb-6">
+      <!-- Radial Aura behind badge -->
+      <div class="absolute inset-0 bg-white/20 rounded-3xl blur-xl scale-125 pointer-events-none"></div>
+
+      <!-- Elevated Logo Container -->
+      <div class="relative w-24 h-24 rounded-3xl bg-gradient-to-br from-white/20 via-white/10 to-transparent p-0.5 shadow-2xl backdrop-blur-md">
+        <div class="w-full h-full rounded-[22px] bg-gradient-to-br from-[#1E88E5] to-[#0D47A1] flex items-center justify-center relative overflow-hidden shadow-inner border border-white/20">
+          
+          <!-- Medical Pulse Lines across icon -->
+          <svg class="absolute inset-0 w-full h-full opacity-30" viewBox="0 0 96 96" fill="none">
+            <path d="M0 48 H32 L40 26 L50 68 L58 40 L64 52 L70 48 H96" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+
+          <!-- Heart Icon & Vital Signs Combination -->
+          <div class="relative flex items-center justify-center animate-heartbeat">
+            <span class="material-symbols-outlined text-[48px] text-white drop-shadow-md" style="font-variation-settings: &#39;FILL&#39; 1;">
+              favorite
+            </span>
+            <!-- Embedded Vital Cross -->
+            <span class="material-symbols-outlined absolute text-[20px] text-red-500 drop-shadow-sm font-bold" style="font-variation-settings: &#39;FILL&#39; 1;">
+              add
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Small Floating Connectivity Ring -->
+      <div class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-emerald-400 text-[#0A3657] flex items-center justify-center shadow-md ring-2 ring-white/80">
+        <span class="material-symbols-outlined text-[13px] font-bold">all_inclusive</span>
+      </div>
+    </div>
+
+    <!-- App Name & Tagline -->
+    <div class="space-y-1.5">
+      <h1 class="font-headline font-extrabold text-3xl tracking-tight text-white drop-shadow-sm">
+        MediRelay
+      </h1>
+      <p class="font-headline font-semibold text-xs tracking-wider text-sky-200 uppercase">
+        Your Health History, Connected.
+      </p>
+    </div>
+
+    <!-- Live Animated EKG Trace -->
+    <div class="w-48 h-8 my-5 flex items-center justify-center">
+      <svg class="w-full h-full overflow-visible" viewBox="0 0 180 32" fill="none">
+        <path class="ekg-line" d="M 0 16 L 45 16 L 55 6 L 68 28 L 80 8 L 92 22 L 100 16 L 180 16" stroke="#67E8F9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </div>
+
+    <!-- AI Engine & Hospital Network Status Pill -->
+    <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-sm text-xs">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+      <span class="font-mono text-[11px] text-white/90 font-medium">AI Handoff Engine Ready</span>
+    </div>
+
+    <!-- Single App Entry Hub: Patient or Hospital Login Options -->
+    <div class="w-full max-w-xs mt-8 space-y-2.5">
+      
+      <!-- Primary: Patient Portal -->
+      <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="w-full bg-white text-primary hover:bg-sky-50 font-headline font-bold text-xs py-3.5 px-4 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 group">
+        <span class="material-symbols-outlined text-[18px] text-primary group-hover:scale-110 transition">person</span>
+        <span>Enter as Patient</span>
+        <span class="material-symbols-outlined text-[16px] text-primary/70 ml-auto">arrow_forward</span>
+      </a>
+
+      <!-- Secondary: Hospital Staff Portal -->
+      <a href="../hospital-login/HospitalLogin.html" class="w-full bg-white/15 hover:bg-white/25 border border-white/25 backdrop-blur-md text-white font-headline font-bold text-xs py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 group">
+        <span class="material-symbols-outlined text-[18px] text-sky-200 group-hover:scale-110 transition">apartment</span>
+        <span>Hospital Staff Portal</span>
+        <span class="material-symbols-outlined text-[16px] text-white/70 ml-auto">arrow_forward</span>
+      </a>
+
+    </div>
+
+  </main>
+
+  <!-- Bottom Institutional Trust Signals -->
+  <footer class="text-center relative z-10 py-2 space-y-1">
+    <div class="flex items-center justify-center gap-3 text-[11px] text-white/70 font-mono">
+      <span class="flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px] text-emerald-300">security</span>
+        HIPAA Compliant
+      </span>
+      <span>•</span>
+      <span class="flex items-center gap-1">
+        <span class="material-symbols-outlined text-[14px] text-sky-300">encrypted</span>
+        256-Bit Encrypted
+      </span>
+    </div>
+    <p class="text-[10px] text-white/50">
+      MediRelay Unified Mobile Health Platform • v2.4.0
+    </p>
+  </footer>
+
+
+
+</body></html>

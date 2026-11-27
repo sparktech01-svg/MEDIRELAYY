@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Add Consultation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <a href="../patient-medical-record/PatientMedicalRecord.html" class="p-1.5 -ml-1.5 rounded-xl hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="font-headline font-bold text-lg text-light-on-surface leading-tight">Add Consultation</h1>
+          <p class="text-[11px] text-light-on-surface-variant leading-none">Clinical Evaluation &amp; Diagnosis</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-mono font-bold text-primary bg-primary-container px-2 py-0.5 rounded-md">
+          EHR Record
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-5">
+
+    <!-- Patient Context Auto-Retrieved Banner -->
+    <div class="bg-primary-container/70 border border-primary/20 rounded-2xl p-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsKezSOSWe7v3pXZBkGffo3iYiOzEaBXI0krwG8GKd_9RbbrfMiW7td_jAKFVz1ULumh5O6ErmlMb-P_Rt3Er-ssTUTsDk--Aax1cYHHaghfkBrCae2hyhbXySkIQn1fRCBqqs_eQjXBiZQzarLdcaoCrbM_zvvTCvDLb8QnQ2diRRXf_NQ_3RWK7hdYYZK5WKNZWpgmn922d7C7pXNjv98NiVA_dyzSQsQY5l55zIlbs7SA" alt="Priya Sharma" class="w-10 h-10 rounded-xl object-cover border border-primary/30">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h2 class="font-headline font-bold text-xs text-on-primary-container">Priya Sharma</h2>
+            <span class="font-mono text-[10px] font-bold bg-white text-primary px-1.5 py-0.2 rounded">MR-1001</span>
+          </div>
+          <p class="text-[11px] text-primary mt-0.5">Hospital: <strong>Metro General Hospital (HSP-001)</strong></p>
+        </div>
+      </div>
+      <span class="text-[10px] font-bold text-success bg-white px-2 py-0.5 rounded-full shadow-2xs">Verified</span>
+    </div>
+
+    <!-- Consultation Form -->
+    <form onsubmit="event.preventDefault(); showConsultationSuccess();" class="space-y-4">
+
+      <!-- Consultation Date -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-xs space-y-3">
+        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-light-on-surface">Session Details</h3>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Consultation Date</label>
+            <input type="date" value="2026-10-22" required class="w-full text-xs font-mono font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Session Time</label>
+            <input type="time" value="10:15" required class="w-full text-xs font-mono font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+        </div>
+
+        <!-- Select Doctor (Registered Institutional Doctors Only) -->
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Attending Physician (Hospital Registered)</label>
+          <div class="relative">
+            <select required class="w-full text-xs font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 appearance-none focus:outline-none focus:border-primary pr-8">
+              <option value="dr_rao" selected>Dr. Ananya Rao — MD, Internal Medicine (Reg #48102)</option>
+              <option value="dr_malhotra">Dr. Vikram Malhotra — MD, DMRD Radiologist (Reg #44912)</option>
+              <option value="dr_kapoor">Dr. Siddharth Kapoor — MBBS, MS Orthopedics (Reg #39014)</option>
+              <option value="dr_sharma">Dr. Neha Sharma — MD, Pulmonology (Reg #51209)</option>
+            </select>
+            <span class="material-symbols-outlined absolute right-2.5 top-2.5 text-light-on-surface-variant pointer-events-none text-[20px]">arrow_drop_down</span>
+          </div>
+          <span class="text-[10px] text-light-on-surface-variant mt-1 block">Only registered hospital doctors are permitted in MediRelay.</span>
+        </div>
+      </div>
+
+      <!-- Clinical Information -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-xs space-y-3.5">
+        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-light-on-surface">Clinical Findings</h3>
+
+        <!-- Symptoms -->
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Presenting Symptoms &amp; Chief Complaints</label>
+          <textarea rows="2" required placeholder="e.g. Mild intermittent fever for 3 days, non-productive cough, mild body ache..." class="w-full text-xs font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">Mild intermittent fever for 3 days, dry throat tickle, general fatigue. No breathing distress.</textarea>
+        </div>
+
+        <!-- Doctor-recorded diagnosis -->
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Doctor-Recorded Clinical Diagnosis</label>
+          <input type="text" required value="Acute Upper Respiratory Tract Infection (Seasonal URI)" class="w-full text-xs font-semibold text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+        </div>
+
+        <!-- Clinical observations (vitals) -->
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Clinical Observations &amp; Vitals</label>
+          <input type="text" value="BP: 118/76 mmHg | Pulse: 76 bpm | Temp: 99.1°F | SpO2: 99% RA" class="w-full text-xs font-mono font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+        </div>
+
+        <!-- Treatment and advice -->
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Treatment Plan &amp; Advice</label>
+          <textarea rows="2" required class="w-full text-xs font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">Adequate hydration, paracetamol symptomatic relief, warm saline gargles. Rest advised for 48 hours.</textarea>
+        </div>
+      </div>
+
+      <!-- Follow-up Recommendation -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-xs space-y-3">
+        <h3 class="font-headline font-bold text-xs uppercase tracking-wider text-light-on-surface">Follow-up Recommendation</h3>
+
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Follow-up Instructions</label>
+          <input type="text" value="Review in OPD if symptoms persist or fever spikes beyond 100.5°F" class="w-full text-xs font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Recommended Next Appointment Date</label>
+          <input type="date" value="2026-10-25" class="w-full text-xs font-mono font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+        </div>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="w-full bg-primary text-on-primary text-xs font-bold py-3.5 rounded-xl shadow-md hover:bg-primary/95 transition flex items-center justify-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">save</span>
+        <span>Save Consultation &amp; Sync to Timeline</span>
+      </button>
+
+    </form>
+
+    <!-- Success Confirmation Modal (Hidden by Default) -->
+    <div id="consultation-success-modal" class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-5 hidden animate-fadeIn">
+      <div class="bg-white rounded-2xl p-5 max-w-xs w-full text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-full bg-success-container text-success flex items-center justify-center mx-auto">
+          <span class="material-symbols-outlined text-[32px]">check_circle</span>
+        </div>
+        <div>
+          <h3 class="font-headline font-bold text-base text-light-on-surface">Consultation Recorded!</h3>
+          <p class="text-xs text-light-on-surface-variant mt-1">
+            Successfully added to Priya Sharma&#39;s (MR-1001) medical record. Patient timeline updated and notification sent.
+          </p>
+        </div>
+        <div class="pt-2">
+          <a href="../patient-medical-record/PatientMedicalRecord.html" class="w-full block bg-primary text-on-primary text-xs font-bold py-2.5 rounded-xl shadow-xs">
+            Return to Medical Record
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function showConsultationSuccess() {
+      document.getElementById('consultation-success-modal').classList.remove('hidden');
+    }
+  </script>
+
+  <!-- Hospital Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-3 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-center">
+      <a href="../hospital-dashboard/HospitalDashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </a>
+      <a href="../patient-search/PatientSearch.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">person_search</span>
+        <span class="text-[10px] font-semibold">Patients</span>
+      </a>
+      <a href="../patient-medical-record/PatientMedicalRecord.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">clinical_notes</span>
+        <span class="text-[10px] font-bold">Records</span>
+      </a>
+      <a href="../followup-management/FollowupManagement.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">event_repeat</span>
+        <span class="text-[10px] font-semibold">Follow-ups</span>
+      </a>
+      <a href="../hospital-profile/HospitalProfile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">more_horiz</span>
+        <span class="text-[10px] font-semibold">More</span>
+      </a>
+    </div>
+  </nav>
+
+
+
+</body></html>

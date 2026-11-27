@@ -1,0 +1,28 @@
+# Tasks: MediRelay Next.js + Supabase Migration
+
+- [x] **Phase 1: Project Scaffolding & Design System**
+  - [x] 1.1 Initialize Next.js App Router project structure with dependencies (`@supabase/ssr`, `@supabase/supabase-js`, `lucide-react`, Tailwind CSS).
+  - [x] 1.2 Configure Tailwind CSS, custom fonts, color tokens, animations, and `.app-container` / `.splash-gradient` styles.
+  - [x] 1.3 Set up Supabase SSR clients (browser client, server client, middleware client).
+- [x] **Phase 2: Database Schema & Authentication**
+  - [x] 2.1 Generate PostgreSQL migration script tailored for Supabase Auth with RLS, triggers, and sequences (`supabase/schema.sql`).
+  - [x] 2.2 Implement Next.js `middleware.ts` for role-based path protection (`/patient/*`, `/hospital/*`).
+  - [x] 2.3 Build Patient Login, Patient Registration, and Hospital Login pages with Supabase Auth.
+- [x] **Phase 3: Backend Logic, Types & AI Route Handlers**
+  - [x] 3.1 Migrate TypeScript interfaces and domain models (`src/types/index.ts`).
+  - [x] 3.2 Implement server actions and data access functions for clinical workflows (`src/lib/api.ts`).
+  - [x] 3.3 Port edge functions to Next.js Route Handlers (`/api/ai/extract-lab-report`, `/api/ai/generate-handoff-report`).
+- [x] **Phase 4: Patient Portal Implementation**
+  - [x] 4.1 Build Patient layout with mobile-first bottom navigation (`src/app/(patient)/layout.tsx`).
+  - [x] 4.2 Migrate Patient Home / Dashboard with medication reminders & visits.
+  - [x] 4.3 Migrate Patient Records (timeline, consultations, prescriptions, labs, imaging, raw dataset).
+  - [x] 4.4 Migrate Patient Notifications & Profile editing.
+- [x] **Phase 5: Hospital Portal Implementation**
+  - [x] 5.1 Build Hospital layout with responsive sidebar and mobile drawer (`src/app/(hospital)/layout.tsx`).
+  - [x] 5.2 Migrate Hospital Dashboard and Patient Search.
+  - [x] 5.3 Migrate Hospital Patient Records with Handoff Report generator (`/hospital/records/[id]`).
+  - [x] 5.4 Migrate Consultation and Prescription entry flows.
+  - [x] 5.5 Migrate Lab Reports (AI extraction wizard), Imaging Reports, and Follow-ups.
+- [x] **Phase 6: Mobile Packaging & Verification**
+  - [x] 6.1 Configure Capacitor configuration (`capacitor.config.json`) and verify mobile layout.
+  - [x] 6.2 Complete production build (`next build`) and end-to-end validation.

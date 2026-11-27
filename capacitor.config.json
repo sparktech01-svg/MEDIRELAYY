@@ -1,0 +1,8 @@
+{
+  "appId": "com.medirelay.app",
+  "appName": "MediRelay",
+  "webDir": "out",
+  "server": {
+    "androidScheme": "https"
+  }
+}

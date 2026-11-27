@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Hospital Profile &amp; Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <a href="../hospital-dashboard/HospitalDashboard.html" class="p-1.5 -ml-1.5 rounded-xl hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="font-headline font-bold text-lg text-light-on-surface leading-tight">Hospital Profile</h1>
+          <p class="text-[11px] text-light-on-surface-variant leading-none">Institution &amp; Doctor Roster</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="alert(&#39;Permitted hospital contact details updated.&#39;);" class="bg-primary text-on-primary text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs">
+          Save Edits
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-5">
+
+    <!-- Hospital Identity Banner -->
+    <section class="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm text-center relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-16 bg-gradient-to-r from-primary to-[#166099]"></div>
+
+      <div class="relative pt-4 flex flex-col items-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCpmVgRYPcT50vgsAQmlsUSv4Z3rwtx6GLoOleNZiPlLncSKyzjPZxhubKU6PI7sIkj4XFCefeFzXgf1gfivoH6Hc3P1ZUyEAYjvQ0XWwwyfDwrJgjY_Eod9P-g3CsUoOo1MFdz1B9iQNOHl-VI90oX6OenJS6YAvTThyzmA155NacjqyrjvqDOO9i7qMoTiC7ncHO-tINnQA9PmX7ZeAvrFdByiiU9GPps_Nh6hgrR7JNteGDrLL4NjQ" alt="Metro General Hospital" class="w-20 h-20 rounded-2xl object-cover ring-4 ring-white shadow-md">
+        
+        <h2 class="font-headline font-bold text-base text-light-on-surface mt-2.5">Metro General Hospital</h2>
+        
+        <!-- Non-editable Hospital ID Token -->
+        <div class="mt-1.5 inline-flex items-center gap-1.5 bg-primary-container px-3 py-1 rounded-full text-xs font-mono font-bold text-on-primary-container">
+          <span class="material-symbols-outlined text-primary text-[14px]">domain</span>
+          <span>Hospital ID: HSP-001</span>
+          <span class="text-[10px] bg-primary text-white px-1.5 py-0.2 rounded font-sans uppercase">Verified Node</span>
+        </div>
+        <p class="text-[10px] text-light-on-surface-variant mt-1">Institutional identity automatically associated with all created patient records.</p>
+      </div>
+    </section>
+
+    <!-- Institution Permitted Details Form -->
+    <section class="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm space-y-3">
+      <h3 class="font-headline font-bold text-sm text-light-on-surface border-b border-light-surface-container pb-2">Hospital Contact Details</h3>
+
+      <div>
+        <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Registered Facility Address</label>
+        <textarea rows="2" class="w-full text-xs font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:border-primary">45 Healthcare Boulevard, Medical Enclave, Indiranagar, Bengaluru, KA 560038</textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Helpdesk Phone</label>
+          <input type="tel" value="+91 80 4422 1000" class="w-full text-xs font-mono font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:border-primary">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Emergency Hotline</label>
+          <input type="tel" value="1066 / +91 80 4422 1099" class="w-full text-xs font-mono font-medium text-error font-bold bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:border-primary">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Institutional Email</label>
+        <input type="email" value="records@metrogeneralhospital.org" class="w-full text-xs font-medium text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:border-primary">
+      </div>
+    </section>
+
+    <!-- Registered Hospital Doctors Roster -->
+    <section class="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between border-b border-light-surface-container pb-2">
+        <div>
+          <h3 class="font-headline font-bold text-sm text-light-on-surface">Registered Doctors</h3>
+          <p class="text-[11px] text-light-on-surface-variant">Associated clinical staff for consultations</p>
+        </div>
+        <button onclick="alert(&#39;Doctor registration portal opened&#39;);" class="text-xs font-semibold text-primary hover:underline">
+          + Add Doctor
+        </button>
+      </div>
+
+      <!-- Doctor 1: Dr. Ananya Rao -->
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-light-surface-container-low">
+        <div class="flex items-center gap-3">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC-mThNEQhsvVzMh20sw2GHy3jgmBtzYdRhrD6ueRzQs9My9CQJtAduViNEBEW-6pwHSuq0JtapjKNIDUINGb5tE28aGLh8tpyBU-uUPKjhuSpqJCTno8olPOn8WUVf8fk2sGvKENxP-0xZ0hXdDy5ZmuIWN3hOau6r4pwuAGHcFDVv-_gTW2_bnASxuEuB1Kf3pIOa_nqjXBgBeZMOMpbR7Z3koveHHP_jMg-im-j_fJTWC-br" alt="Dr. Ananya Rao" class="w-10 h-10 rounded-xl object-cover border border-light-outline">
+          <div>
+            <h4 class="text-xs font-bold text-light-on-surface">Dr. Ananya Rao</h4>
+            <p class="text-[11px] text-light-on-surface-variant">Internal Medicine • Reg #48102</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold text-success bg-success-container px-2 py-0.5 rounded-full">Active</span>
+      </div>
+
+      <!-- Doctor 2: Dr. Vikram Malhotra -->
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-light-surface-container-low">
+        <div class="flex items-center gap-3">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbdUpEetE6xlR8MmOWuSNPzYQD0BxdSEGgYA3iIjK_qZ-ne_D1bqJJ4t3kLV9UA8fehmzDzlObG8UrZwlLcOv2pshbzmnlIAaxAnHHTMdBKkJAdVF3vjeQCS6eJwEUBhLDyciXj_X5HdUyw-aYIAq2YTgI6CWlWDrbxRf6ff7JwllCO9CDWs2O0c6PvDtw1C6u9i0Fnznt1HaK-VhTd5hG0KvhspFvoIX1iYB-F-hsNl9qeg4mAtYPLHEN" alt="Dr. Vikram Malhotra" class="w-10 h-10 rounded-xl object-cover border border-light-outline">
+          <div>
+            <h4 class="text-xs font-bold text-light-on-surface">Dr. Vikram Malhotra</h4>
+            <p class="text-[11px] text-light-on-surface-variant">Radiology • Reg #44912</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold text-success bg-success-container px-2 py-0.5 rounded-full">Active</span>
+      </div>
+
+      <!-- Doctor 3: Dr. Siddharth Kapoor -->
+      <div class="flex items-center justify-between p-2.5 rounded-xl bg-light-surface-container-low">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center font-headline font-bold text-xs">
+            SK
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-light-on-surface">Dr. Siddharth Kapoor</h4>
+            <p class="text-[11px] text-light-on-surface-variant">Orthopedics • Reg #39014</p>
+          </div>
+        </div>
+        <span class="text-[10px] font-bold text-success bg-success-container px-2 py-0.5 rounded-full">Active</span>
+      </div>
+    </section>
+
+    <!-- Hospital Security, Help & Logout -->
+    <section class="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm space-y-2.5">
+      <h3 class="font-headline font-bold text-sm text-light-on-surface border-b border-light-surface-container pb-2">Institutional Security &amp; Session</h3>
+
+      <button onclick="alert(&#39;Change Hospital Staff Password PIN&#39;);" class="w-full flex items-center justify-between text-xs py-2 text-light-on-surface hover:text-primary">
+        <span class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+          <span>Change Hospital Access Password</span>
+        </span>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+      </button>
+
+      <button onclick="alert(&#39;MediRelay Hospital Operations Support: 24/7 Helpline 1800-MED-RELAY&#39;);" class="w-full flex items-center justify-between text-xs py-2 text-light-on-surface hover:text-primary">
+        <span class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">help</span>
+          <span>Help &amp; Clinical Handoff Support</span>
+        </span>
+        <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+      </button>
+
+      <div class="pt-2 border-t border-light-surface-container">
+        <a href="../hospital-login/HospitalLogin.html" class="w-full block bg-error-container/60 hover:bg-error-container text-error text-xs font-bold py-2.5 rounded-xl transition text-center">
+          Log Out of Metro Hospital Portal
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hospital Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-3 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-center">
+      <a href="../hospital-dashboard/HospitalDashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </a>
+      <a href="../patient-search/PatientSearch.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">person_search</span>
+        <span class="text-[10px] font-semibold">Patients</span>
+      </a>
+      <a href="../patient-medical-record/PatientMedicalRecord.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">clinical_notes</span>
+        <span class="text-[10px] font-semibold">Records</span>
+      </a>
+      <a href="../followup-management/FollowupManagement.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">event_repeat</span>
+        <span class="text-[10px] font-semibold">Follow-ups</span>
+      </a>
+      <a href="../hospital-profile/HospitalProfile.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">more_horiz</span>
+        <span class="text-[10px] font-bold">More</span>
+      </a>
+    </div>
+  </nav>
+
+
+
+</body></html>

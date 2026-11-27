@@ -1,0 +1,466 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Patient Home Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          },
+          fontSize: {
+            "display-lg-mobile": ["1.75rem", { lineHeight: "2.25rem", fontWeight: "700" }],
+            "headline-lg-mobile": ["1.25rem", { lineHeight: "1.75rem", fontWeight: "700" }],
+            "headline-md-mobile": ["1.125rem", { lineHeight: "1.5rem", fontWeight: "600" }],
+            "headline-sm-mobile": ["1rem", { lineHeight: "1.375rem", fontWeight: "600" }],
+            "body-lg": ["1rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+            "body-md": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+            "body-sm": ["0.75rem", { lineHeight: "1rem", fontWeight: "400" }],
+            "label-lg": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "600" }],
+            "label-md": ["0.75rem", { lineHeight: "1rem", fontWeight: "600" }],
+            "label-sm": ["0.6875rem", { lineHeight: "0.875rem", fontWeight: "600" }],
+          },
+          borderRadius: {
+            sm: "0.375rem",
+            md: "0.75rem",
+            lg: "1rem",
+            xl: "1.25rem",
+            full: "9999px",
+          },
+          boxShadow: {
+            sm: "0 1px 2px 0 rgba(23, 43, 77, 0.05)",
+            md: "0 4px 12px -2px rgba(23, 43, 77, 0.08), 0 2px 6px -2px rgba(23, 43, 77, 0.04)",
+            lg: "0 10px 24px -4px rgba(23, 43, 77, 0.10), 0 4px 8px -2px rgba(23, 43, 77, 0.04)",
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm shadow-primary/20">
+          <span class="material-symbols-outlined text-[24px]">vital_signs</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-headline font-bold text-lg text-primary leading-tight">MediRelay</h1>
+            <span class="bg-primary-container text-on-primary-container text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">AI Handoff</span>
+          </div>
+          <p class="text-[11px] text-light-on-surface-variant leading-none">Your Health History, Connected.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="../notifications/Notifications.html" class="relative p-2 rounded-xl bg-light-surface-container hover:bg-light-surface-container-high transition text-light-on-surface">
+          <span class="material-symbols-outlined text-[22px]">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-light-surface"></span>
+        </a>
+        <a href="../patient-profile/PatientProfile.html" class="relative">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsKezSOSWe7v3pXZBkGffo3iYiOzEaBXI0krwG8GKd_9RbbrfMiW7td_jAKFVz1ULumh5O6ErmlMb-P_Rt3Er-ssTUTsDk--Aax1cYHHaghfkBrCae2hyhbXySkIQn1fRCBqqs_eQjXBiZQzarLdcaoCrbM_zvvTCvDLb8QnQ2diRRXf_NQ_3RWK7hdYYZK5WKNZWpgmn922d7C7pXNjv98NiVA_dyzSQsQY5l55zIlbs7SA" alt="Priya Sharma" class="w-9 h-9 rounded-xl object-cover ring-2 ring-primary/20">
+          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-success rounded-full ring-2 ring-light-surface"></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-5">
+    
+    <!-- Greeting & Patient Identity Card -->
+    <section>
+      <div class="mb-3 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-medium text-light-on-surface-variant">Welcome back</span>
+          <h2 class="font-headline text-headline-lg-mobile font-bold text-light-on-surface">Good Morning, Priya!</h2>
+        </div>
+        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-container px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span> Records Synced
+        </span>
+      </div>
+
+      <div class="bg-gradient-to-br from-primary via-[#145d96] to-[#0d4a7a] text-on-primary rounded-2xl p-4 shadow-md relative overflow-hidden">
+        <!-- Subtle medical background waves -->
+        <div class="absolute -right-8 -bottom-8 w-40 h-40 bg-white/5 rounded-full blur-xl pointer-events-none"></div>
+        <div class="flex items-start justify-between relative z-10">
+          <div class="flex items-center gap-3.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsKezSOSWe7v3pXZBkGffo3iYiOzEaBXI0krwG8GKd_9RbbrfMiW7td_jAKFVz1ULumh5O6ErmlMb-P_Rt3Er-ssTUTsDk--Aax1cYHHaghfkBrCae2hyhbXySkIQn1fRCBqqs_eQjXBiZQzarLdcaoCrbM_zvvTCvDLb8QnQ2diRRXf_NQ_3RWK7hdYYZK5WKNZWpgmn922d7C7pXNjv98NiVA_dyzSQsQY5l55zIlbs7SA" alt="Priya Sharma" class="w-14 h-14 rounded-2xl object-cover border-2 border-white/40 shadow-sm">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-headline font-bold text-lg leading-snug">Priya Sharma</h3>
+                <span class="bg-white/20 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Verified Patient</span>
+              </div>
+              <p class="font-mono text-xs text-white/80 tracking-wide mt-0.5">MediRelay ID: <span class="font-semibold text-white">MR-1001</span></p>
+            </div>
+          </div>
+          <a href="../patient-profile/PatientProfile.html" class="flex items-center gap-1 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1 rounded-lg backdrop-blur-sm transition">
+            <span>View Profile</span>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          </a>
+        </div>
+
+        <div class="mt-4 pt-3.5 border-t border-white/15 grid grid-cols-3 gap-2 relative z-10 text-center">
+          <div class="bg-white/10 rounded-xl py-1.5 px-2">
+            <span class="text-[10px] text-white/70 block uppercase tracking-wider font-semibold">Age</span>
+            <span class="font-headline font-bold text-sm text-white">25 Years</span>
+          </div>
+          <div class="bg-white/10 rounded-xl py-1.5 px-2">
+            <span class="text-[10px] text-white/70 block uppercase tracking-wider font-semibold">Blood Group</span>
+            <span class="font-headline font-bold text-sm text-white">O+ (Positive)</span>
+          </div>
+          <div class="bg-white/10 rounded-xl py-1.5 px-2">
+            <span class="text-[10px] text-white/70 block uppercase tracking-wider font-semibold">Primary Care</span>
+            <span class="font-headline font-bold text-sm text-white">Dr. Rao</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Health Overview Summary Cards -->
+    <section>
+      <div class="flex items-center justify-between mb-2.5">
+        <h3 class="font-headline font-bold text-headline-sm-mobile text-light-on-surface">Health Overview</h3>
+        <span class="text-xs text-primary font-semibold">All Active</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <!-- Consultations -->
+        <a href="../medical-timeline/MedicalTimeline.html" class="bg-light-surface border border-light-outline/70 p-3.5 rounded-2xl shadow-sm hover:border-primary/40 transition group">
+          <div class="flex items-center justify-between">
+            <div class="w-9 h-9 rounded-xl bg-primary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">stethoscope</span>
+            </div>
+            <span class="font-mono text-xs font-bold text-primary bg-primary-container/60 px-2 py-0.5 rounded-full">+1 new</span>
+          </div>
+          <div class="mt-3">
+            <span class="font-headline font-bold text-2xl text-light-on-surface">12</span>
+            <p class="text-xs font-medium text-light-on-surface-variant mt-0.5">Total Consultations</p>
+          </div>
+        </a>
+
+        <!-- Prescriptions -->
+        <a href="../prescriptions-medicines/PrescriptionsMedicines.html" class="bg-light-surface border border-light-outline/70 p-3.5 rounded-2xl shadow-sm hover:border-primary/40 transition group">
+          <div class="flex items-center justify-between">
+            <div class="w-9 h-9 rounded-xl bg-secondary-container text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">prescriptions</span>
+            </div>
+            <span class="font-mono text-xs font-bold text-secondary bg-secondary-container/60 px-2 py-0.5 rounded-full">3 active</span>
+          </div>
+          <div class="mt-3">
+            <span class="font-headline font-bold text-2xl text-light-on-surface">8</span>
+            <p class="text-xs font-medium text-light-on-surface-variant mt-0.5">Total Prescriptions</p>
+          </div>
+        </a>
+
+        <!-- Lab Reports -->
+        <a href="../lab-reports/LabReports.html" class="bg-light-surface border border-light-outline/70 p-3.5 rounded-2xl shadow-sm hover:border-primary/40 transition group">
+          <div class="flex items-center justify-between">
+            <div class="w-9 h-9 rounded-xl bg-success-container text-success flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">biotech</span>
+            </div>
+            <span class="text-xs font-semibold text-success flex items-center gap-0.5">Normal</span>
+          </div>
+          <div class="mt-3">
+            <span class="font-headline font-bold text-2xl text-light-on-surface">15</span>
+            <p class="text-xs font-medium text-light-on-surface-variant mt-0.5">Total Lab Reports</p>
+          </div>
+        </a>
+
+        <!-- Imaging Reports -->
+        <a href="../imaging-reports/ImagingReports.html" class="bg-light-surface border border-light-outline/70 p-3.5 rounded-2xl shadow-sm hover:border-primary/40 transition group">
+          <div class="flex items-center justify-between">
+            <div class="w-9 h-9 rounded-xl bg-warning-container text-warning flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]">radiology</span>
+            </div>
+            <span class="font-mono text-xs font-bold text-warning bg-warning-container/60 px-2 py-0.5 rounded-full">DICOM</span>
+          </div>
+          <div class="mt-3">
+            <span class="font-headline font-bold text-2xl text-light-on-surface">6</span>
+            <p class="text-xs font-medium text-light-on-surface-variant mt-0.5">Total Imaging Reports</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Today's Medicine Reminders -->
+    <section>
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-primary text-[20px]">medication</span>
+          <h3 class="font-headline font-bold text-headline-sm-mobile text-light-on-surface">Today&#39;s Medicine Reminders</h3>
+        </div>
+        <a href="../prescriptions-medicines/PrescriptionsMedicines.html" class="text-xs font-semibold text-primary hover:underline">Schedule</a>
+      </div>
+
+      <!-- Medicine Card 1 -->
+      <div class="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm space-y-3">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]">pill</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="font-headline font-bold text-sm text-light-on-surface">Paracetamol</h4>
+                <span class="text-xs font-mono text-light-on-surface-variant bg-light-surface-container px-2 py-0.5 rounded-md">500 mg</span>
+              </div>
+              <p class="text-xs text-light-on-surface-variant mt-0.5">1 tablet • <strong class="text-light-on-surface font-semibold">After food</strong></p>
+            </div>
+          </div>
+          <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Due 8:00 AM
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-light-surface-container">
+          <div class="flex items-center gap-1.5 text-xs text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px] text-primary">schedule</span>
+            <span>Status: <span class="font-semibold text-warning" id="status-paracetamol">Upcoming</span></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="document.getElementById(&#39;status-paracetamol&#39;).innerText=&#39;Taken at 8:02 AM&#39;; document.getElementById(&#39;status-paracetamol&#39;).className=&#39;font-semibold text-success&#39;; this.disabled=true; this.innerText=&#39;✓ Taken&#39;; this.className=&#39;bg-success-container text-success font-semibold text-xs px-3 py-1.5 rounded-xl&#39;;" class="bg-primary text-on-primary text-xs font-semibold px-3 py-1.5 rounded-xl shadow-sm hover:bg-primary/90 transition flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">check_circle</span>
+              <span>Mark as Taken</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Medicine Card 2 -->
+      <div class="mt-2.5 bg-light-surface border border-light-outline/60 rounded-2xl p-3.5 shadow-sm flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-secondary-container text-secondary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">vaccines</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-headline font-semibold text-sm text-light-on-surface">Amoxicillin</h4>
+              <span class="text-[11px] font-mono text-light-on-surface-variant">250 mg</span>
+            </div>
+            <p class="text-[11px] text-light-on-surface-variant">After food • 2:00 PM Afternoon</p>
+          </div>
+        </div>
+        <span class="text-xs font-semibold text-light-on-surface-variant bg-light-surface-container px-2.5 py-1 rounded-lg">
+          Upcoming
+        </span>
+      </div>
+    </section>
+
+    <!-- Upcoming Appointment Card -->
+    <section>
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-primary text-[20px]">calendar_month</span>
+          <h3 class="font-headline font-bold text-headline-sm-mobile text-light-on-surface">Upcoming Appointment</h3>
+        </div>
+        <a href="../appointments-followups/AppointmentsFollowups.html" class="text-xs font-semibold text-primary hover:underline">Manage</a>
+      </div>
+
+      <div class="bg-light-surface border border-primary/20 rounded-2xl p-4 shadow-sm ring-1 ring-primary/10 relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC-mThNEQhsvVzMh20sw2GHy3jgmBtzYdRhrD6ueRzQs9My9CQJtAduViNEBEW-6pwHSuq0JtapjKNIDUINGb5tE28aGLh8tpyBU-uUPKjhuSpqJCTno8olPOn8WUVf8fk2sGvKENxP-0xZ0hXdDy5ZmuIWN3hOau6r4pwuAGHcFDVv-_gTW2_bnASxuEuB1Kf3pIOa_nqjXBgBeZMOMpbR7Z3koveHHP_jMg-im-j_fJTWC-br" alt="Dr. Ananya Rao" class="w-12 h-12 rounded-xl object-cover border border-light-outline">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h4 class="font-headline font-bold text-sm text-light-on-surface">Dr. Ananya Rao</h4>
+                <span class="material-symbols-outlined text-primary text-[16px]" title="Verified Physician">verified</span>
+              </div>
+              <p class="text-xs text-light-on-surface-variant">Internal Medicine Specialist</p>
+              <p class="text-[11px] text-primary font-semibold flex items-center gap-1 mt-0.5">
+                <span class="material-symbols-outlined text-[14px]">local_hospital</span> Metro General Hospital
+              </p>
+            </div>
+          </div>
+          <span class="bg-primary-container text-primary font-mono text-xs font-bold px-2.5 py-1 rounded-full border border-primary/20">
+            In 3 Days
+          </span>
+        </div>
+
+        <div class="mt-3.5 bg-light-surface-container-low rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-1.5 text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-primary">event</span>
+            <span class="font-semibold">25 October 2026</span>
+            <span class="text-light-on-surface-variant">• 10:30 AM</span>
+          </div>
+          <div class="text-[11px] font-semibold text-secondary bg-secondary-container px-2 py-0.5 rounded-md">
+            Follow-up Review
+          </div>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <div class="text-xs text-light-on-surface-variant flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px] text-amber-600">notifications_active</span>
+            <span>Reminder active (1 hr before)</span>
+          </div>
+          <a href="../appointments-followups/AppointmentsFollowups.html" class="text-xs font-bold text-primary flex items-center gap-0.5 hover:underline">
+            <span>View Details</span>
+            <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Medical Activity -->
+    <section>
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-primary text-[20px]">history</span>
+          <h3 class="font-headline font-bold text-headline-sm-mobile text-light-on-surface">Recent Medical Activity</h3>
+        </div>
+        <a href="../medical-timeline/MedicalTimeline.html" class="text-xs font-semibold text-primary hover:underline">Full Timeline</a>
+      </div>
+
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl divide-y divide-light-surface-container overflow-hidden shadow-sm">
+        
+        <!-- Activity 1 -->
+        <a href="../imaging-reports/ImagingReports.html" class="p-3.5 flex items-center gap-3 hover:bg-light-surface-container-low transition">
+          <div class="w-9 h-9 rounded-xl bg-warning-container text-warning flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">radiology</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h5 class="text-xs font-bold text-light-on-surface truncate">Imaging Report Added</h5>
+              <span class="text-[10px] text-light-on-surface-variant font-mono">20 Oct 2026</span>
+            </div>
+            <p class="text-xs text-light-on-surface-variant truncate">Chest X-ray PA View • Metro Radiology</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[18px]">chevron_right</span>
+        </a>
+
+        <!-- Activity 2 -->
+        <a href="../lab-reports/LabReports.html" class="p-3.5 flex items-center gap-3 hover:bg-light-surface-container-low transition">
+          <div class="w-9 h-9 rounded-xl bg-success-container text-success flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">biotech</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h5 class="text-xs font-bold text-light-on-surface truncate">Lab Report Available</h5>
+              <span class="text-[10px] text-light-on-surface-variant font-mono">17 Oct 2026</span>
+            </div>
+            <p class="text-xs text-light-on-surface-variant truncate">Complete Blood Count (CBC) • Verified Normal</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[18px]">chevron_right</span>
+        </a>
+
+        <!-- Activity 3 -->
+        <a href="../prescriptions-medicines/PrescriptionsMedicines.html" class="p-3.5 flex items-center gap-3 hover:bg-light-surface-container-low transition">
+          <div class="w-9 h-9 rounded-xl bg-primary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">prescriptions</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h5 class="text-xs font-bold text-light-on-surface truncate">New Prescription Uploaded</h5>
+              <span class="text-[10px] text-light-on-surface-variant font-mono">15 Oct 2026</span>
+            </div>
+            <p class="text-xs text-light-on-surface-variant truncate">Paracetamol 500mg • Dr. Ananya Rao</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[18px]">chevron_right</span>
+        </a>
+
+        <!-- Activity 4 -->
+        <a href="../medical-timeline/MedicalTimeline.html" class="p-3.5 flex items-center gap-3 hover:bg-light-surface-container-low transition">
+          <div class="w-9 h-9 rounded-xl bg-secondary-container text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]">stethoscope</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <h5 class="text-xs font-bold text-light-on-surface truncate">Consultation Added</h5>
+              <span class="text-[10px] text-light-on-surface-variant font-mono">15 Oct 2026</span>
+            </div>
+            <p class="text-xs text-light-on-surface-variant truncate">General consultation • Metro General Hospital</p>
+          </div>
+          <span class="material-symbols-outlined text-light-on-surface-variant text-[18px]">chevron_right</span>
+        </a>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Fixed Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-4 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-4 items-center">
+      
+      <!-- Home (Active) -->
+      <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+        <span class="text-[11px] font-bold">Home</span>
+      </a>
+
+      <!-- Timeline -->
+      <a href="../medical-timeline/MedicalTimeline.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[24px]">timeline</span>
+        <span class="text-[11px] font-semibold">Timeline</span>
+      </a>
+
+      <!-- Records -->
+      <a href="../lab-reports/LabReports.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[24px]">folder_managed</span>
+        <span class="text-[11px] font-semibold">Records</span>
+      </a>
+
+      <!-- Profile -->
+      <a href="../patient-profile/PatientProfile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[24px]">account_circle</span>
+        <span class="text-[11px] font-semibold">Profile</span>
+      </a>
+
+    </div>
+  </nav>
+
+
+
+</body></html>

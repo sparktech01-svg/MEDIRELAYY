@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Add Prescription</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <a href="../patient-medical-record/PatientMedicalRecord.html" class="p-1.5 -ml-1.5 rounded-xl hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="font-headline font-bold text-lg text-light-on-surface leading-tight">Add Prescription</h1>
+          <p class="text-[11px] text-light-on-surface-variant leading-none">Prescription Schedule &amp; Intake Rules</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-mono font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">
+          Rx Entry
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-5">
+
+    <!-- Patient Context -->
+    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsKezSOSWe7v3pXZBkGffo3iYiOzEaBXI0krwG8GKd_9RbbrfMiW7td_jAKFVz1ULumh5O6ErmlMb-P_Rt3Er-ssTUTsDk--Aax1cYHHaghfkBrCae2hyhbXySkIQn1fRCBqqs_eQjXBiZQzarLdcaoCrbM_zvvTCvDLb8QnQ2diRRXf_NQ_3RWK7hdYYZK5WKNZWpgmn922d7C7pXNjv98NiVA_dyzSQsQY5l55zIlbs7SA" alt="Priya Sharma" class="w-10 h-10 rounded-xl object-cover border border-amber-300">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h2 class="font-headline font-bold text-xs text-amber-950">Priya Sharma</h2>
+            <span class="font-mono text-[10px] font-bold bg-white text-amber-900 px-1.5 py-0.2 rounded">MR-1001</span>
+          </div>
+          <p class="text-[11px] text-amber-900 mt-0.5">Dr. Ananya Rao • Metro General Hospital</p>
+        </div>
+      </div>
+      <span class="text-[10px] font-bold text-amber-900 bg-white px-2 py-0.5 rounded-full">Allergies: Penicillin</span>
+    </div>
+
+    <!-- Notice of Human Clinical Verification -->
+    <div class="bg-primary-container/60 border border-primary/20 rounded-xl p-2.5 flex items-center gap-2 text-[11px] text-on-primary-container">
+      <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
+      <span>Staff must enter exact physician-certified medications. AI never alters prescribed dosages.</span>
+    </div>
+
+    <!-- Medicine Entries Container -->
+    <form onsubmit="event.preventDefault(); showRxSuccess();" class="space-y-4">
+
+      <!-- Medicine 1 (Paracetamol) -->
+      <div class="bg-light-surface border-2 border-primary/20 rounded-2xl p-4 shadow-sm space-y-3 relative">
+        <div class="flex items-center justify-between border-b border-light-surface-container pb-2">
+          <span class="text-xs font-bold text-primary flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">pill</span> Medicine Item #1
+          </span>
+          <span class="text-[10px] font-mono text-light-on-surface-variant">Active Oral</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Medicine Name</label>
+          <input type="text" value="Paracetamol" required class="w-full text-xs font-semibold text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Dosage</label>
+            <input type="text" value="500 mg" required class="w-full text-xs font-mono text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Frequency</label>
+            <input type="text" value="Three times daily (TDS)" required class="w-full text-xs text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+        </div>
+
+        <!-- Schedule Slots & Food Timing -->
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Intake Schedule (Slot check)</label>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <label class="bg-primary-container text-primary font-bold p-2 rounded-xl border border-primary/30 flex items-center justify-center gap-1 cursor-pointer">
+              <input type="checkbox" checked class="rounded text-primary focus:ring-0"> Morning (8 AM)
+            </label>
+            <label class="bg-primary-container text-primary font-bold p-2 rounded-xl border border-primary/30 flex items-center justify-center gap-1 cursor-pointer">
+              <input type="checkbox" checked class="rounded text-primary focus:ring-0"> Afternoon (2 PM)
+            </label>
+            <label class="bg-primary-container text-primary font-bold p-2 rounded-xl border border-primary/30 flex items-center justify-center gap-1 cursor-pointer">
+              <input type="checkbox" checked class="rounded text-primary focus:ring-0"> Night (8 PM)
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Food Relation</label>
+            <select class="w-full text-xs text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+              <option selected>After food (Post-prandial)</option>
+              <option>Before food (Empty stomach)</option>
+              <option>With meal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Duration</label>
+            <input type="text" value="10 Days" class="w-full text-xs font-mono text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Start Date</label>
+            <input type="date" value="2026-10-15" class="w-full text-xs font-mono text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">End Date</label>
+            <input type="date" value="2026-10-25" class="w-full text-xs font-mono text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-light-on-surface-variant mb-1">Special Patient Instructions</label>
+          <input type="text" value="Take 1 tablet after meals with plenty of water. Do not exceed 4 tabs in 24 hours." class="w-full text-xs text-light-on-surface bg-light-surface-container-low border border-light-outline rounded-xl p-2.5 focus:outline-none focus:border-primary">
+        </div>
+      </div>
+
+      <!-- Add Another Medicine Trigger -->
+      <button type="button" onclick="alert(&#39;Added Medicine #2 template slot&#39;);" class="w-full bg-light-surface border-2 border-dashed border-primary/40 text-primary text-xs font-bold py-3 rounded-2xl hover:bg-primary-container/30 transition flex items-center justify-center gap-1.5">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        <span>+ Add Another Medicine</span>
+      </button>
+
+      <!-- Attach Original Physical Rx Scan (Image/PDF) -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-light-on-surface">Upload Doctor&#39;s Signed Prescription</span>
+          <span class="text-[10px] text-light-on-surface-variant">Optional PDF / JPG</span>
+        </div>
+        
+        <div class="border border-dashed border-light-outline rounded-xl p-3 text-center bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-primary text-[24px]">cloud_upload</span>
+          <p class="text-xs font-semibold text-light-on-surface mt-1">Tap to browse hospital scanned copy</p>
+          <p class="text-[10px] text-light-on-surface-variant">Supports PDF, PNG up to 15MB</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="space-y-2 pt-1">
+        <button type="submit" class="w-full bg-primary text-on-primary text-xs font-bold py-3.5 rounded-xl shadow-md hover:bg-primary/95 transition flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">check_circle</span>
+          <span>Save Prescription &amp; Sync Reminders</span>
+        </button>
+
+        <button type="button" onclick="alert(&#39;Prescription details reviewed for Priya Sharma (MR-1001). All schedules validated against allergy database.&#39;);" class="w-full bg-light-surface-container hover:bg-light-surface-container-high text-primary font-semibold text-xs py-2.5 rounded-xl transition text-center">
+          Review Clinical Schedule First
+        </button>
+      </div>
+
+    </form>
+
+    <!-- Success Modal -->
+    <div id="rx-success-modal" class="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-5 hidden animate-fadeIn">
+      <div class="bg-white rounded-2xl p-5 max-w-xs w-full text-center space-y-3 shadow-xl">
+        <div class="w-14 h-14 rounded-full bg-success-container text-success flex items-center justify-center mx-auto">
+          <span class="material-symbols-outlined text-[32px]">medication</span>
+        </div>
+        <div>
+          <h3 class="font-headline font-bold text-base text-light-on-surface">Prescription Published!</h3>
+          <p class="text-xs text-light-on-surface-variant mt-1">
+            Successfully committed to EHR. Automatic morning, afternoon, and night reminders generated on Priya&#39;s Patient Dashboard.
+          </p>
+        </div>
+        <div class="pt-2">
+          <a href="../patient-medical-record/PatientMedicalRecord.html" class="w-full block bg-primary text-on-primary text-xs font-bold py-2.5 rounded-xl shadow-xs">
+            Return to Medical Record
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function showRxSuccess() {
+      document.getElementById('rx-success-modal').classList.remove('hidden');
+    }
+  </script>
+
+  <!-- Hospital Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-3 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-center">
+      <a href="../hospital-dashboard/HospitalDashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </a>
+      <a href="../patient-search/PatientSearch.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">person_search</span>
+        <span class="text-[10px] font-semibold">Patients</span>
+      </a>
+      <a href="../patient-medical-record/PatientMedicalRecord.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">clinical_notes</span>
+        <span class="text-[10px] font-bold">Records</span>
+      </a>
+      <a href="../followup-management/FollowupManagement.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">event_repeat</span>
+        <span class="text-[10px] font-semibold">Follow-ups</span>
+      </a>
+      <a href="../hospital-profile/HospitalProfile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">more_horiz</span>
+        <span class="text-[10px] font-semibold">More</span>
+      </a>
+    </div>
+  </nav>
+
+
+
+</body></html>

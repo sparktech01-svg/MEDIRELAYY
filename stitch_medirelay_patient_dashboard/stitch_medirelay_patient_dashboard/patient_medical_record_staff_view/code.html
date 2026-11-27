@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Patient Medical Record (Staff View)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <a href="../patient-search/PatientSearch.html" class="p-1.5 -ml-1.5 rounded-xl hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <div class="flex items-center gap-2">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDsKezSOSWe7v3pXZBkGffo3iYiOzEaBXI0krwG8GKd_9RbbrfMiW7td_jAKFVz1ULumh5O6ErmlMb-P_Rt3Er-ssTUTsDk--Aax1cYHHaghfkBrCae2hyhbXySkIQn1fRCBqqs_eQjXBiZQzarLdcaoCrbM_zvvTCvDLb8QnQ2diRRXf_NQ_3RWK7hdYYZK5WKNZWpgmn922d7C7pXNjv98NiVA_dyzSQsQY5l55zIlbs7SA" alt="Priya Sharma" class="w-8 h-8 rounded-lg object-cover border border-light-outline">
+          <div>
+            <h1 class="font-headline font-bold text-sm text-light-on-surface leading-tight">Priya Sharma</h1>
+            <p class="text-[11px] font-mono text-primary font-bold leading-none">MR-1001 • Metro Gen Hosp</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <a href="../hospital-notifications/HospitalNotifications.html" class="p-2 rounded-xl bg-light-surface-container hover:bg-light-surface-container-high transition text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Medical Record Tabs Bar (Scrollable) -->
+    <div class="px-5 pb-3 overflow-x-auto no-scrollbar flex items-center gap-2">
+      <button class="bg-primary text-on-primary px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shadow-xs">Overview</button>
+      <button class="bg-light-surface text-light-on-surface-variant border border-light-outline/70 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:border-primary">Consultations</button>
+      <button class="bg-light-surface text-light-on-surface-variant border border-light-outline/70 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:border-primary">Prescriptions</button>
+      <button class="bg-light-surface text-light-on-surface-variant border border-light-outline/70 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:border-primary">Lab Reports</button>
+      <button class="bg-light-surface text-light-on-surface-variant border border-light-outline/70 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:border-primary">Imaging Reports</button>
+      <button class="bg-light-surface text-light-on-surface-variant border border-light-outline/70 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap hover:border-primary">Timeline</button>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-5">
+
+    <!-- Patient Clinical Summary Card -->
+    <section class="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex items-center justify-between border-b border-light-surface-container pb-2.5">
+        <span class="text-xs font-bold text-light-on-surface uppercase tracking-wider">Demographics &amp; Safety</span>
+        <span class="text-[11px] font-mono text-success font-semibold flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Active EHR Connected
+        </span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="bg-light-surface-container-low p-2 rounded-xl border border-light-outline/50">
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Age / Sex</span>
+          <span class="font-bold text-light-on-surface font-mono">25 Y / F</span>
+        </div>
+        <div class="bg-light-surface-container-low p-2 rounded-xl border border-light-outline/50">
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Blood Group</span>
+          <span class="font-bold text-primary font-mono">O+</span>
+        </div>
+        <div class="bg-light-surface-container-low p-2 rounded-xl border border-light-outline/50">
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Primary Care</span>
+          <span class="font-bold text-light-on-surface">Dr. Rao</span>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-start gap-2 text-xs text-amber-900">
+        <span class="material-symbols-outlined text-amber-700 text-[18px] shrink-0 mt-0.5">warning</span>
+        <div>
+          <span class="font-bold block">Known Clinical Allergies:</span>
+          <span>Penicillin (Moderate rash), Peanuts (Mild urticaria). Avoid beta-lactams without prior skin test.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs pt-1 text-light-on-surface-variant">
+        <span>Emergency: Rajesh Sharma (Father)</span>
+        <span class="font-mono font-semibold text-light-on-surface">+91 98201 55671</span>
+      </div>
+    </section>
+
+    <!-- Structured Chronological Medical Records Feed -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-headline font-bold text-sm text-light-on-surface">Chronological Medical History</h3>
+        <span class="text-xs text-primary font-semibold">5 Verified Records</span>
+      </div>
+
+      <!-- Record 1: Follow-up Appointment (Scheduled) -->
+      <div class="bg-light-surface border-2 border-primary/20 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="bg-primary-container text-primary font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">
+            Scheduled Follow-up
+          </span>
+          <span class="text-xs font-mono text-light-on-surface-variant">25 Oct 2026 • 10:30 AM</span>
+        </div>
+        <h4 class="font-headline font-bold text-sm text-light-on-surface">Post-Treatment Clinical Evaluation</h4>
+        <p class="text-xs text-light-on-surface-variant">Assigned Doctor: <strong class="text-light-on-surface">Dr. Ananya Rao</strong> (Metro General Hospital, OPD Room 204)</p>
+        <div class="flex items-center justify-between pt-1 border-t border-light-surface-container text-xs">
+          <span class="text-light-on-surface-variant">Status: Confirmed token OPD-18</span>
+          <a href="../followup-management/FollowupManagement.html" class="text-primary font-semibold hover:underline">Edit Appointment</a>
+        </div>
+      </div>
+
+      <!-- Record 2: Imaging Report (PA Chest X-ray) -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="bg-sky-100 text-sky-800 font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">
+            Diagnostic Imaging
+          </span>
+          <span class="text-xs font-mono text-light-on-surface-variant">20 Oct 2026 • 03:15 PM</span>
+        </div>
+        <div class="flex items-start gap-3">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeibetqBg4bMCQSHi_4KOy-BiXhuylnvlx6uhAdTiDGVNVw5PeOQ1r7bEwjp9yDmzxettYauBzjtx2K_d8yEl84iA0d_bvNA9-hatfd_bx3r7qxgD6jDSHn4YvkeFptl-xvyZb7qe5UI6a5aolKAUl1bfW-ro-2cbEV5hQjn9hzZZ6vMTdX7oQJLumR5SnVyJd7C6y-IPY3DmFKwaH-P1yNUfiEz9go_8VNb8VX4Ba8nEv" alt="Chest Radiograph" class="w-14 h-14 rounded-xl object-cover border border-light-outline shrink-0">
+          <div>
+            <h4 class="font-headline font-bold text-sm text-light-on-surface">Chest X-ray (PA Erect View)</h4>
+            <p class="text-xs text-light-on-surface-variant mt-0.5">Radiologist: Dr. Vikram Malhotra • Metro Radiology</p>
+            <span class="text-[11px] font-semibold text-success bg-success-container px-2 py-0.5 rounded-full inline-block mt-1">Normal Silhouette &amp; Lungs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Record 3: Lab Report (CBC) -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="bg-success-container text-success font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">
+            Laboratory Panel
+          </span>
+          <span class="text-xs font-mono text-light-on-surface-variant">17 Oct 2026 • 11:40 AM</span>
+        </div>
+        <h4 class="font-headline font-bold text-sm text-light-on-surface">Complete Blood Count (CBC) – 12 Parameters</h4>
+        <p class="text-xs font-mono text-light-on-surface-variant">Hb: 13.8 g/dL | WBC: 6,800/uL | Platelets: 245k/uL | ESR: 22 mm/hr</p>
+        <p class="text-xs text-light-on-surface-variant">Processed by Apollo Diagnostics • Pathologist: Dr. K. Mehta</p>
+      </div>
+
+      <!-- Record 4: Prescription Added -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="bg-amber-100 text-amber-800 font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">
+            Prescription
+          </span>
+          <span class="text-xs font-mono text-light-on-surface-variant">15 Oct 2026 • 04:45 PM</span>
+        </div>
+        <h4 class="font-headline font-bold text-sm text-light-on-surface">Paracetamol 500 mg + Amoxicillin 250 mg + Cetirizine 10 mg</h4>
+        <p class="text-xs text-light-on-surface-variant">Prescribed by Dr. Ananya Rao • 10-day active schedule • Adherence tracked</p>
+      </div>
+
+      <!-- Record 5: General Consultation -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="bg-secondary-container text-secondary font-bold text-[10px] uppercase tracking-wider px-2 py-0.5 rounded">
+            OPD Consultation
+          </span>
+          <span class="text-xs font-mono text-light-on-surface-variant">15 Oct 2026 • 04:00 PM</span>
+        </div>
+        <h4 class="font-headline font-bold text-sm text-light-on-surface">Initial Consultation for Seasonal Pyrexia &amp; Cough</h4>
+        <p class="text-xs text-light-on-surface-variant">Vitals: BP 118/76, SpO2 99%, Pulse 78 bpm • Advised CBC &amp; Chest Radiograph</p>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Sticky Bottom Add New Record Action Bar -->
+  <div class="fixed bottom-14 left-0 right-0 z-30 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/80 p-3 shadow-lg">
+    <div class="max-w-md mx-auto flex items-center gap-2">
+      
+      <!-- Primary Dropdown Action Button -->
+      <div class="relative flex-1">
+        <button onclick="document.getElementById(&#39;add-menu&#39;).classList.toggle(&#39;hidden&#39;);" class="w-full bg-primary text-on-primary text-xs font-bold py-3 px-4 rounded-xl shadow-md hover:bg-primary/95 transition flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">add_circle</span>
+          <span>Add New Record to MR-1001</span>
+          <span class="material-symbols-outlined text-[16px]">expand_less</span>
+        </button>
+
+        <!-- Dropdown Sheet Options -->
+        <div id="add-menu" class="hidden absolute bottom-full mb-2 inset-x-0 bg-light-surface border border-light-outline rounded-2xl shadow-xl p-2 space-y-1">
+          <a href="../add-consultation/AddConsultation.html" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-light-surface-container text-xs font-semibold text-light-on-surface transition">
+            <span class="material-symbols-outlined text-secondary text-[20px]">note_add</span>
+            <span>Record Consultation Note</span>
+          </a>
+          <a href="../add-prescription/AddPrescription.html" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-light-surface-container text-xs font-semibold text-light-on-surface transition">
+            <span class="material-symbols-outlined text-amber-600 text-[20px]">medication</span>
+            <span>Add Doctor Prescription</span>
+          </a>
+          <a href="../ai-lab-upload/AiLabUpload.html" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-light-surface-container text-xs font-semibold text-light-on-surface transition">
+            <span class="material-symbols-outlined text-success text-[20px]">biotech</span>
+            <span>Upload Lab Report (AI Scan)</span>
+          </a>
+          <a href="../imaging-upload/ImagingUpload.html" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-light-surface-container text-xs font-semibold text-light-on-surface transition">
+            <span class="material-symbols-outlined text-sky-600 text-[20px]">radiology</span>
+            <span>Upload Imaging Scan (DICOM)</span>
+          </a>
+          <a href="../followup-management/FollowupManagement.html" class="flex items-center gap-2.5 p-2.5 rounded-xl hover:bg-light-surface-container text-xs font-semibold text-light-on-surface transition">
+            <span class="material-symbols-outlined text-indigo-600 text-[20px]">event_repeat</span>
+            <span>Schedule Follow-up Visit</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Hospital Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-3 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-5 items-center">
+      <a href="../hospital-dashboard/HospitalDashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">dashboard</span>
+        <span class="text-[10px] font-semibold">Dashboard</span>
+      </a>
+      <a href="../patient-search/PatientSearch.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">person_search</span>
+        <span class="text-[10px] font-semibold">Patients</span>
+      </a>
+      <a href="../patient-medical-record/PatientMedicalRecord.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">clinical_notes</span>
+        <span class="text-[10px] font-bold">Records</span>
+      </a>
+      <a href="../followup-management/FollowupManagement.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">event_repeat</span>
+        <span class="text-[10px] font-semibold">Follow-ups</span>
+      </a>
+      <a href="../hospital-profile/HospitalProfile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">more_horiz</span>
+        <span class="text-[10px] font-semibold">More</span>
+      </a>
+    </div>
+  </nav>
+
+
+
+</body></html>

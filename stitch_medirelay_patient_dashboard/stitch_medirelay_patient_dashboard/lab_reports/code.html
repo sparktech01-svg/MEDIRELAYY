@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediRelay - Laboratory Reports</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#1769AA",
+            "primary-container": "#EAF4FC",
+            "on-primary": "#FFFFFF",
+            "on-primary-container": "#0C3B61",
+            secondary: "#00838F",
+            "secondary-container": "#E0F7FA",
+            "on-secondary": "#FFFFFF",
+            "on-secondary-container": "#004D40",
+            "light-surface": "#FFFFFF",
+            "light-surface-container-low": "#F7FAFD",
+            "light-surface-container": "#EDF3F9",
+            "light-surface-container-high": "#E2ECF5",
+            "light-on-surface": "#172B4D",
+            "light-on-surface-variant": "#4A5D78",
+            "light-outline": "#D2E0EE",
+            success: "#1E8E3E",
+            "success-container": "#E6F4EA",
+            "on-success": "#FFFFFF",
+            "on-success-container": "#137333",
+            warning: "#D97706",
+            "warning-container": "#FEF3C7",
+            "on-warning": "#FFFFFF",
+            "on-warning-container": "#B45309",
+            error: "#D93025",
+            "error-container": "#FCE8E6",
+            "on-error": "#FFFFFF",
+            "on-error-container": "#C5221F",
+          },
+          fontFamily: {
+            headline: ["'Plus Jakarta Sans'", "sans-serif"],
+            body: ["'Inter'", "sans-serif"],
+            mono: ["'JetBrains Mono'", "monospace"],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      background-color: #F7FAFD;
+    }
+  </style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[884px] pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Android System Status Bar -->
+  <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur-md border-b border-light-outline/60">
+    <div class="flex items-center justify-between px-5 pt-3 pb-1 text-light-on-surface text-xs font-semibold">
+      <span>9:41</span>
+      <div class="flex items-center gap-1.5 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px]">signal_cellular_4_bar</span>
+        <span class="material-symbols-outlined text-[16px]">wifi</span>
+        <span class="material-symbols-outlined text-[18px]">battery_charging_full</span>
+      </div>
+    </div>
+
+    <!-- App Top Bar -->
+    <div class="flex items-center justify-between px-5 py-3">
+      <div class="flex items-center gap-3">
+        <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="p-1.5 -ml-1.5 rounded-xl hover:bg-light-surface-container text-light-on-surface">
+          <span class="material-symbols-outlined text-[24px]">arrow_back</span>
+        </a>
+        <div>
+          <h1 class="font-headline font-bold text-lg text-light-on-surface leading-tight">Medical Records</h1>
+          <p class="text-[11px] text-light-on-surface-variant leading-none">Verified Diagnostic Lab Tests</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button class="p-2 rounded-xl bg-light-surface-container hover:bg-light-surface-container-high transition text-primary">
+          <span class="material-symbols-outlined text-[20px]">filter_list</span>
+        </button>
+        <a href="../notifications/Notifications.html" class="relative p-2 rounded-xl bg-light-surface-container hover:bg-light-surface-container-high transition text-light-on-surface">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Records Segmented Tabs -->
+    <div class="px-5 pb-3">
+      <div class="bg-light-surface-container p-1 rounded-2xl grid grid-cols-3 gap-1 text-center text-xs font-semibold">
+        <a href="../lab-reports/LabReports.html" class="bg-light-surface text-primary py-2 rounded-xl shadow-xs">Lab Reports</a>
+        <a href="../prescriptions-medicines/PrescriptionsMedicines.html" class="text-light-on-surface-variant py-2 rounded-xl hover:text-light-on-surface">Prescriptions</a>
+        <a href="../imaging-reports/ImagingReports.html" class="text-light-on-surface-variant py-2 rounded-xl hover:text-light-on-surface">Imaging</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="px-5 pt-4 space-y-4">
+
+    <!-- Active Open Report Inspection: Complete Blood Count (CBC) -->
+    <section class="bg-light-surface border-2 border-primary/30 rounded-2xl p-4 shadow-md">
+      <div class="flex items-start justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+            <h2 class="font-headline font-bold text-base text-light-on-surface">Complete Blood Count (CBC)</h2>
+          </div>
+          <p class="text-xs text-light-on-surface-variant mt-1">Apollo Diagnostics • Metro Hospital Network</p>
+        </div>
+        <span class="bg-success-container text-success text-[11px] font-bold px-2.5 py-1 rounded-full">
+          Verified Normal
+        </span>
+      </div>
+
+      <!-- Report Metadata Header -->
+      <div class="mt-3.5 bg-light-surface-container-low rounded-xl p-3 grid grid-cols-2 gap-2 text-xs border border-light-outline/50">
+        <div>
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Patient</span>
+          <span class="font-bold text-light-on-surface">Priya Sharma (MR-1001)</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Report Date</span>
+          <span class="font-mono text-light-on-surface">17 Oct 2026 • 11:40 AM</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Laboratory Ref</span>
+          <span class="font-mono text-light-on-surface">APL-LAB-88412</span>
+        </div>
+        <div>
+          <span class="text-[10px] text-light-on-surface-variant block uppercase font-semibold">Pathologist</span>
+          <span class="text-light-on-surface">Dr. K. Mehta (MD Path)</span>
+        </div>
+      </div>
+
+      <!-- Diagnostic Parameters Table (Structured Cards) -->
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-bold text-light-on-surface uppercase tracking-wider">Measured Parameters</h3>
+          <span class="text-[11px] text-light-on-surface-variant font-medium">Standard Biological Ranges</span>
+        </div>
+
+        <div class="space-y-2 font-mono text-xs">
+          <!-- Parameter 1: Hemoglobin -->
+          <div class="bg-white border border-light-outline/70 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="font-sans">
+              <span class="font-bold text-light-on-surface text-xs block">Hemoglobin (Hb)</span>
+              <span class="text-[11px] text-light-on-surface-variant font-mono">Ref: 12.0 - 15.5 g/dL</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold text-sm text-light-on-surface">13.8</span>
+              <span class="text-[11px] text-light-on-surface-variant ml-0.5">g/dL</span>
+              <span class="text-[10px] text-success block font-semibold font-sans">Normal</span>
+            </div>
+          </div>
+
+          <!-- Parameter 2: Total Leucocyte Count (WBC) -->
+          <div class="bg-white border border-light-outline/70 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="font-sans">
+              <span class="font-bold text-light-on-surface text-xs block">Total WBC Count</span>
+              <span class="text-[11px] text-light-on-surface-variant font-mono">Ref: 4,000 - 11,000 /uL</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold text-sm text-light-on-surface">6,800</span>
+              <span class="text-[11px] text-light-on-surface-variant ml-0.5">/uL</span>
+              <span class="text-[10px] text-success block font-semibold font-sans">Normal</span>
+            </div>
+          </div>
+
+          <!-- Parameter 3: Platelet Count -->
+          <div class="bg-white border border-light-outline/70 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="font-sans">
+              <span class="font-bold text-light-on-surface text-xs block">Platelet Count</span>
+              <span class="text-[11px] text-light-on-surface-variant font-mono">Ref: 150,000 - 450,000 /uL</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold text-sm text-light-on-surface">245,000</span>
+              <span class="text-[11px] text-light-on-surface-variant ml-0.5">/uL</span>
+              <span class="text-[10px] text-success block font-semibold font-sans">Normal</span>
+            </div>
+          </div>
+
+          <!-- Parameter 4: RBC Count -->
+          <div class="bg-white border border-light-outline/70 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="font-sans">
+              <span class="font-bold text-light-on-surface text-xs block">Red Blood Cell (RBC)</span>
+              <span class="text-[11px] text-light-on-surface-variant font-mono">Ref: 3.8 - 5.2 mil/uL</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold text-sm text-light-on-surface">4.52</span>
+              <span class="text-[11px] text-light-on-surface-variant ml-0.5">mil/uL</span>
+              <span class="text-[10px] text-success block font-semibold font-sans">Normal</span>
+            </div>
+          </div>
+
+          <!-- Parameter 5: ESR (Subtle border for mild elevated note) -->
+          <div class="bg-white border border-amber-300 rounded-xl p-2.5 flex items-center justify-between">
+            <div class="font-sans">
+              <span class="font-bold text-light-on-surface text-xs block">ESR (Westergren)</span>
+              <span class="text-[11px] text-light-on-surface-variant font-mono">Ref: 0 - 20 mm/hr</span>
+            </div>
+            <div class="text-right">
+              <span class="font-bold text-sm text-warning">22</span>
+              <span class="text-[11px] text-light-on-surface-variant ml-0.5">mm/hr</span>
+              <span class="text-[10px] text-warning block font-semibold font-sans">Mild Borderline</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historical Trend Chart Component -->
+      <div class="mt-4 bg-light-surface-container-low rounded-xl p-3 border border-light-outline/50">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-light-on-surface">Hemoglobin Trend (Past 12 Months)</span>
+          <span class="text-[11px] font-mono text-primary font-semibold">Stable • +0.4 g/dL</span>
+        </div>
+
+        <!-- SVG Line Data Visualization -->
+        <div class="h-20 w-full">
+          <svg viewBox="0 0 320 80" class="w-full h-full overflow-visible">
+            <!-- Reference Green Band (12.0 - 15.5) -->
+            <rect x="0" y="15" width="320" height="50" fill="#E6F4EA" opacity="0.6" rx="4"></rect>
+            <text x="5" y="25" fill="#137333" font-size="8" font-family="&#39;JetBrains Mono&#39;">Upper limit 15.5</text>
+            <text x="5" y="60" fill="#137333" font-size="8" font-family="&#39;JetBrains Mono&#39;">Lower limit 12.0</text>
+            
+            <!-- Trend Line -->
+            <path d="M 20 48 L 90 44 L 170 42 L 250 38 L 300 36" fill="none" stroke="#1769AA" stroke-width="2.5" stroke-linecap="round"></path>
+            <!-- Data Dots -->
+            <circle cx="20" cy="48" r="3.5" fill="#1769AA"></circle>
+            <circle cx="90" cy="44" r="3.5" fill="#1769AA"></circle>
+            <circle cx="170" cy="42" r="3.5" fill="#1769AA"></circle>
+            <circle cx="250" cy="38" r="3.5" fill="#1769AA"></circle>
+            <circle cx="300" cy="36" r="4.5" fill="#1769AA" stroke="#FFFFFF" stroke-width="2"></circle>
+          </svg>
+        </div>
+        <div class="flex justify-between text-[10px] font-mono text-light-on-surface-variant mt-1">
+          <span>Nov &#39;25 (13.1)</span>
+          <span>Feb &#39;26 (13.3)</span>
+          <span>Jun &#39;26 (13.5)</span>
+          <span>Oct &#39;26 (13.8)</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-4 pt-3 border-t border-light-surface-container flex items-center justify-between gap-3">
+        <button class="flex-1 bg-primary text-on-primary text-xs font-semibold py-2.5 px-3 rounded-xl shadow-sm hover:bg-primary/90 transition flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-[18px]">download</span>
+          <span>Download Original PDF</span>
+        </button>
+        <button class="bg-light-surface-container hover:bg-light-surface-container-high text-primary p-2.5 rounded-xl transition">
+          <span class="material-symbols-outlined text-[20px]">share</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Other Verified Lab Reports -->
+    <section class="space-y-3">
+      <h3 class="font-headline font-bold text-sm text-light-on-surface">Past Laboratory Reports</h3>
+
+      <!-- Lipid Profile -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">bloodtype</span>
+            </div>
+            <div>
+              <h4 class="font-headline font-bold text-sm text-light-on-surface">Lipid Profile</h4>
+              <p class="text-xs text-light-on-surface-variant">Metro General Hospital Lab • 02 Sep 2026</p>
+              <p class="text-[11px] font-mono text-light-on-surface-variant mt-0.5">Total Chol: 182 mg/dL | HDL: 52 mg/dL | LDL: 104 mg/dL</p>
+            </div>
+          </div>
+          <span class="bg-success-container text-success text-[10px] font-bold px-2 py-0.5 rounded-full">Normal</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-light-surface-container flex items-center justify-between text-xs">
+          <span class="text-light-on-surface-variant">6 Parameters Recorded</span>
+          <button class="text-primary font-semibold hover:underline flex items-center gap-0.5">
+            <span>View Report</span>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thyroid Profile (T3, T4, TSH) -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-secondary-container text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">vital_signs</span>
+            </div>
+            <div>
+              <h4 class="font-headline font-bold text-sm text-light-on-surface">Thyroid Profile (T3, T4, TSH)</h4>
+              <p class="text-xs text-light-on-surface-variant">Apollo Diagnostics • 14 Jul 2026</p>
+              <p class="text-[11px] font-mono text-light-on-surface-variant mt-0.5">TSH: 2.14 uIU/mL (Ref: 0.4 - 4.2 uIU/mL)</p>
+            </div>
+          </div>
+          <span class="bg-success-container text-success text-[10px] font-bold px-2 py-0.5 rounded-full">Euthyroid</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-light-surface-container flex items-center justify-between text-xs">
+          <span class="text-light-on-surface-variant">3 Parameters Recorded</span>
+          <button class="text-primary font-semibold hover:underline flex items-center gap-0.5">
+            <span>View Report</span>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Fasting Blood Glucose -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-warning-container text-warning flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">water_drop</span>
+            </div>
+            <div>
+              <h4 class="font-headline font-bold text-sm text-light-on-surface">Blood Glucose (Fasting &amp; HbA1c)</h4>
+              <p class="text-xs text-light-on-surface-variant">Metro General Hospital Lab • 04 May 2026</p>
+              <p class="text-[11px] font-mono text-light-on-surface-variant mt-0.5">FBS: 91 mg/dL | HbA1c: 5.3% (Non-diabetic)</p>
+            </div>
+          </div>
+          <span class="bg-success-container text-success text-[10px] font-bold px-2 py-0.5 rounded-full">Normal</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-light-surface-container flex items-center justify-between text-xs">
+          <span class="text-light-on-surface-variant">2 Parameters Recorded</span>
+          <button class="text-primary font-semibold hover:underline flex items-center gap-0.5">
+            <span>View Report</span>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Liver & Kidney Function Tests (LFT / KFT) -->
+      <div class="bg-light-surface border border-light-outline/70 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-primary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">medical_services</span>
+            </div>
+            <div>
+              <h4 class="font-headline font-bold text-sm text-light-on-surface">Liver &amp; Kidney Function (LFT/KFT)</h4>
+              <p class="text-xs text-light-on-surface-variant">Apollo Diagnostics • 10 Jan 2026</p>
+              <p class="text-[11px] font-mono text-light-on-surface-variant mt-0.5">Creatinine: 0.82 mg/dL | SGPT: 24 U/L</p>
+            </div>
+          </div>
+          <span class="bg-success-container text-success text-[10px] font-bold px-2 py-0.5 rounded-full">Normal</span>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-light-surface-container flex items-center justify-between text-xs">
+          <span class="text-light-on-surface-variant">14 Parameters Recorded</span>
+          <button class="text-primary font-semibold hover:underline flex items-center gap-0.5">
+            <span>View Report</span>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Sticky Fixed Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-light-surface/95 backdrop-blur-md border-t border-light-outline/70 py-2 px-4 shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-4 items-center">
+      <a href="../patient-home-dashboard/PatientHomeDashboard.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[24px]">home</span>
+        <span class="text-[11px] font-semibold">Home</span>
+      </a>
+      <a href="../medical-timeline/MedicalTimeline.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[24px]">timeline</span>
+        <span class="text-[11px] font-semibold">Timeline</span>
+      </a>
+      <a href="../lab-reports/LabReports.html" class="flex flex-col items-center gap-1 text-primary">
+        <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 1;">folder_managed</span>
+        <span class="text-[11px] font-bold">Records</span>
+      </a>
+      <a href="../patient-profile/PatientProfile.html" class="flex flex-col items-center gap-1 text-light-on-surface-variant hover:text-primary transition">
+        <span class="material-symbols-outlined text-[24px]">account_circle</span>
+        <span class="text-[11px] font-semibold">Profile</span>
+      </a>
+    </div>
+  </nav>
+
+
+
+</body></html>
