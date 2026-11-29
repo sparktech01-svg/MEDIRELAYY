@@ -319,3 +319,61 @@ INSERT INTO patients (medi_relay_id, full_name, date_of_birth, gender, mobile_nu
 ('MR-1004', 'Ananya Bose', '1995-11-12', 'Female', '9000010004', 'ananya@demo.health', '3 Lake View Apartment', 'Kochi', 'Kerala', '682031', 'AB+', 'Soumya Bose', 'Sister', '9000020004', 'No major conditions', 'None'),
 ('MR-1005', 'Vivaan Gupta', '2000-07-08', 'Male', '9000010005', 'vivaan@demo.health', '90 Park Avenue', 'Kochi', 'Kerala', '682020', 'O-', 'Neha Gupta', 'Mother', '9000020005', 'Seasonal allergies', 'Dust, pollen')
 ON CONFLICT (medi_relay_id) DO NOTHING;
+
+
+-- ============================================================================
+-- 13. PGVECTOR & RAG SYSTEM (Patient Medical Record Vector Indexing)
+-- ============================================================================
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+-- Patient Record Embeddings Table (768 dimensions for Gemini text-embedding-004)
+CREATE TABLE IF NOT EXISTS patient_record_embeddings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  patient_id uuid REFERENCES patients(id) ON DELETE CASCADE,
+  medi_relay_id text NOT NULL,
+  source_table text NOT NULL, -- 'lab_reports', 'consultations', 'prescriptions', 'imaging_reports'
+  source_id uuid,
+  content text NOT NULL,
+  embedding vector(768),
+  metadata jsonb DEFAULT '{}'::jsonb,
+  created_at timestamptz DEFAULT now()
+);
+
+-- Index for fast cosine similarity search
+CREATE INDEX IF NOT EXISTS patient_record_embeddings_cosine_idx 
+ON patient_record_embeddings 
+USING ivfflat (embedding vector_cosine_ops)
+WITH (lists = 100);
+
+-- Match Patient Records RPC Function
+CREATE OR REPLACE FUNCTION match_patient_records(
+  query_embedding vector(768),
+  match_mri text,
+  match_count int DEFAULT 5,
+  similarity_threshold float DEFAULT 0.3
+)
+RETURNS TABLE (
+  id uuid,
+  source_table text,
+  content text,
+  metadata jsonb,
+  similarity float
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+  RETURN QUERY
+  SELECT
+    r.id,
+    r.source_table,
+    r.content,
+    r.metadata,
+    1 - (r.embedding <=> query_embedding) AS similarity
+  FROM patient_record_embeddings r
+  WHERE r.medi_relay_id = match_mri
+    AND 1 - (r.embedding <=> query_embedding) > similarity_threshold
+  ORDER BY r.embedding <=> query_embedding
+  LIMIT match_count;
+END;
+$$;

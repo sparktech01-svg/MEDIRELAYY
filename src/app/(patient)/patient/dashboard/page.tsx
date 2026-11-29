@@ -27,6 +27,7 @@ import type {
 } from "@/types";
 import { Spinner } from "@/components/ui";
 import { PatientVoiceAssistant } from "@/components/patient/PatientVoiceAssistant";
+import { PatientHealthRagChat } from "@/components/patient/PatientHealthRagChat";
 
 export default function PatientHomeDashboard() {
   const [patient, setPatient] = useState<Patient | null>(null);
@@ -155,6 +156,12 @@ export default function PatientHomeDashboard() {
             </div>
           )}
         </div>
+
+        {/* Patient Medical Record RAG Grounded Assistant */}
+        <PatientHealthRagChat
+          mediRelayId={patient?.medi_relay_id || "MR-1001"}
+          patientName={patient?.full_name || "Patient"}
+        />
       </section>
 
       {/* 4-Stat Metric Overview Card */}
