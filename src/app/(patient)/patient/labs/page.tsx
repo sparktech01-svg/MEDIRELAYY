@@ -6,6 +6,7 @@ import { fetchLabReports, formatDate, getDocumentUrl } from "@/lib/api";
 import type { LabReport } from "@/types";
 import { Spinner } from "@/components/ui";
 import { DocumentPreviewModal } from "@/components/ui/DocumentPreviewModal";
+import { IndianLanguageTranslator } from "@/components/ui/IndianLanguageTranslator";
 import { Eye, Download, FileText, CheckCircle2 } from "lucide-react";
 
 export default function LabReportsPage() {
@@ -193,6 +194,12 @@ export default function LabReportsPage() {
                   <strong className="text-primary font-semibold">Observations:</strong> {lab.observations}
                 </div>
               )}
+
+              {/* Regional Language Translation Support */}
+              <IndianLanguageTranslator
+                originalText={`${lab.test_name} by ${lab.laboratory_name}. Observations: ${lab.observations || "Normal test parameters observed."}`}
+                className="pt-1 border-t border-light-outline/40"
+              />
 
               {/* Action Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
