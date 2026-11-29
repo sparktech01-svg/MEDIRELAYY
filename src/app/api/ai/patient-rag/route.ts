@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     let questionEmbedding: number[] = [];
     try {
       const embedResp = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent",
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
         {
           method: "POST",
           headers: {
@@ -33,7 +33,6 @@ export async function POST(req: NextRequest) {
             "X-goog-api-key": geminiApiKey,
           },
           body: JSON.stringify({
-            model: "models/text-embedding-004",
             content: { parts: [{ text: question }] },
           }),
         }

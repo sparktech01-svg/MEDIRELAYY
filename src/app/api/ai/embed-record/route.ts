@@ -18,9 +18,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "GEMINI_API_KEY not configured" }, { status: 500 });
     }
 
-    // Call Gemini Embeddings API (text-embedding-004, 768 dimensions)
+    // Call Gemini Embeddings API (gemini-embedding-001)
     const resp = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
       {
         method: "POST",
         headers: {
@@ -28,7 +28,6 @@ export async function POST(req: NextRequest) {
           "X-goog-api-key": geminiApiKey,
         },
         body: JSON.stringify({
-          model: "models/text-embedding-004",
           content: {
             parts: [{ text: content }],
           },
