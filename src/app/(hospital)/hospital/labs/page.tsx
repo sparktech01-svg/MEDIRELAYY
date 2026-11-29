@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Microscope, Upload, Sparkles, Check, Plus, Trash2, Search } from "lucide-react";
+import { Microscope, Upload, Sparkles, Check, Plus, Trash2, Search, Eye } from "lucide-react";
 import { searchPatientByMR, uploadLabReport, uploadDocument, replayServerLogs } from "@/lib/api";
 import type { Patient } from "@/types";
 import { Toast, Spinner } from "@/components/ui";
+import { DocumentPreviewModal } from "@/components/ui/DocumentPreviewModal";
 
 interface ParamRow {
   parameter_name: string;
@@ -21,6 +22,8 @@ export default function HospitalLabReports() {
   const [extracting, setExtracting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [fileUrl, setFileUrl] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const [testName, setTestName] = useState("Complete Blood Count");
   const [labName, setLabName] = useState("City Care Diagnostics");
@@ -40,6 +43,7 @@ export default function HospitalLabReports() {
     const selectedFile = e.target.files?.[0];
     if (!selectedFile) return;
     setFile(selectedFile);
+    setFileUrl(URL.createObjectURL(selectedFile));
     setExtracting(true);
 
     try {
@@ -158,6 +162,20 @@ export default function HospitalLabReports() {
           <p className="text-[11px] text-slate-500 mt-1">
             Automated OCR & extraction via Google Gemini Multimodal
           </p>
+
+          {file && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPreviewOpen(true);
+              }}
+              className="mt-3 px-3 py-1.5 rounded-xl bg-white border border-accent-300 shadow-xs text-accent-700 text-xs font-semibold flex items-center gap-1.5 hover:bg-accent-50 z-10 transition"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Preview Uploaded File</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -306,6 +324,18 @@ export default function HospitalLabReports() {
           {saving ? "Publishing Report..." : "Verify & Publish Lab Report to Patient Vault"}
         </button>
       </form>
+
+      <DocumentPreviewModal
+        isOpen={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title={testName}
+        documentUrl={fileUrl}
+        fileName={file?.name}
+        hospitalOrLabName={labName}
+        date={reportDate}
+        extractedParameters={params}
+        observations={observations}
+      />
     </div>
   );
 }

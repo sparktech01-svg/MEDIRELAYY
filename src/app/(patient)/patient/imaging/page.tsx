@@ -5,10 +5,25 @@ import Link from "next/link";
 import { fetchImagingReports, formatDate, getDocumentUrl } from "@/lib/api";
 import type { ImagingReport } from "@/types";
 import { Spinner } from "@/components/ui";
+import { DocumentPreviewModal } from "@/components/ui/DocumentPreviewModal";
+import { Eye, Download, Image as ImageIcon, Sparkles } from "lucide-react";
 
 export default function ImagingGalleryPage() {
   const [imaging, setImaging] = useState<ImagingReport[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Modal Preview State
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewData, setPreviewData] = useState<{
+    title: string;
+    url: string | null;
+    date?: string;
+    facility?: string;
+    observations?: string | null;
+  }>({
+    title: "",
+    url: null,
+  });
 
   useEffect(() => {
     async function load() {
@@ -23,14 +38,24 @@ export default function ImagingGalleryPage() {
     load();
   }, []);
 
-  const openScan = async (path: string | null) => {
-    if (!path) return;
-    try {
-      const url = await getDocumentUrl(path);
-      window.open(url, "_blank");
-    } catch {
-      alert("Unable to open imaging scan");
+  const handlePreview = async (img: ImagingReport) => {
+    let resolvedUrl: string | null = null;
+    if (img.document_url) {
+      try {
+        resolvedUrl = await getDocumentUrl(img.document_url);
+      } catch {
+        resolvedUrl = img.document_url.startsWith("http") ? img.document_url : null;
+      }
     }
+
+    setPreviewData({
+      title: `${img.imaging_type || "Radiology Scan"}`,
+      url: resolvedUrl,
+      date: formatDate(img.imaging_date),
+      facility: `Facility: ${img.hospital_id} • Radiologist: ${img.radiologist_name || "Clinical Radiologist"}`,
+      observations: img.report_text || "Radiological examination complete.",
+    });
+    setPreviewOpen(true);
   };
 
   if (loading) {
@@ -58,17 +83,19 @@ export default function ImagingGalleryPage() {
       </div>
 
       {imaging.length === 0 ? (
-        <div className="bg-light-surface border border-light-outline/70 rounded-2xl p-6 text-center text-xs text-light-on-surface-variant">
-          No radiological imaging reports recorded.
+        <div className="bg-light-surface border border-light-outline/70 rounded-2xl p-8 text-center text-xs text-light-on-surface-variant space-y-2">
+          <ImageIcon className="w-10 h-10 mx-auto text-primary/40" />
+          <p className="font-semibold text-light-on-surface">No radiological imaging reports recorded.</p>
+          <p>X-rays, MRI, CT scans, and Ultrasounds performed at partner hospitals will be accessible here.</p>
         </div>
       ) : (
         imaging.map((img) => (
-          <section key={img.id} className="bg-light-surface border-2 border-primary/30 rounded-2xl overflow-hidden shadow-md">
+          <section key={img.id} className="bg-light-surface border border-light-outline/70 rounded-2xl overflow-hidden shadow-sm hover:border-primary/40 transition">
             <div className="p-4 pb-3 flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2">
                   <span className="bg-primary text-on-primary text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">
-                    Diagnostic View
+                    Diagnostic Scan
                   </span>
                   <span className="font-mono text-xs text-light-on-surface-variant">{formatDate(img.imaging_date)}</span>
                 </div>
@@ -82,35 +109,70 @@ export default function ImagingGalleryPage() {
               </span>
             </div>
 
-            {/* Dark DICOM-Style Radiograph Canvas Preview */}
-            <div className="bg-black relative select-none p-6 text-center flex flex-col items-center justify-center min-h-[180px]">
-              <span className="material-symbols-outlined text-[64px] text-slate-600 mb-2">radiology</span>
-              <p className="text-xs font-mono text-slate-400">DICOM Radiological Image • Grayscale Canvas</p>
-              <span className="text-[10px] text-slate-500 mt-1">High-Resolution Radiology Scan File</span>
+            {/* Interactive Preview Canvas */}
+            <div
+              onClick={() => handlePreview(img)}
+              className="bg-slate-900 group relative select-none p-6 text-center flex flex-col items-center justify-center min-h-[180px] cursor-pointer hover:bg-slate-800 transition"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-white/10 group-hover:bg-primary/20 flex items-center justify-center mb-2 transition">
+                <ImageIcon className="w-8 h-8 text-slate-300 group-hover:text-primary transition" />
+              </div>
+              <p className="text-xs font-mono text-slate-300 font-semibold">
+                Click to Open High-Resolution Imaging Preview
+              </p>
+              <span className="text-[10px] text-slate-400 mt-1">
+                Supports Zoom (300%), Rotation & Full-Screen Analysis
+              </span>
+
+              <div className="mt-3 px-3 py-1 rounded-full bg-white/10 group-hover:bg-primary text-white text-[11px] font-semibold flex items-center gap-1.5 transition">
+                <Eye className="w-3.5 h-3.5" />
+                <span>Open Diagnostic Viewer</span>
+              </div>
             </div>
 
-            {/* Radiologist Report Notes */}
-            <div className="p-4 bg-light-surface-container-low border-t border-light-outline/70 space-y-2">
-              <span className="text-[11px] font-bold text-light-on-surface uppercase tracking-wider block">
-                Radiologist Report Text
-              </span>
-              <p className="text-xs text-light-on-surface leading-relaxed font-mono bg-white p-3 rounded-xl border border-light-outline/60">
-                {img.report_text || "Lung fields clear. Cardiac silhouette within normal limits. No acute cardiopulmonary process."}
-              </p>
-
-              {img.document_url && (
-                <button
-                  onClick={() => openScan(img.document_url)}
-                  className="w-full mt-2 bg-primary text-on-primary font-semibold py-2 rounded-xl text-xs flex items-center justify-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[16px]">visibility</span>
-                  <span>Open Full High-Res DICOM Viewer</span>
-                </button>
+            {/* Findings & Notes */}
+            <div className="p-4 space-y-3 bg-light-surface">
+              {img.report_text && (
+                <div className="bg-light-surface-container rounded-xl p-3 text-xs text-light-on-surface">
+                  <strong className="text-primary font-semibold">Radiologist Report:</strong> {img.report_text}
+                </div>
               )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handlePreview(img)}
+                  className="btn-primary w-full text-xs py-2.5 flex items-center justify-center gap-1.5"
+                >
+                  <Eye className="w-4 h-4" />
+                  <span>Interactive Scan Viewer</span>
+                </button>
+                {img.document_url && (
+                  <button
+                    type="button"
+                    onClick={() => handlePreview(img)}
+                    className="w-full bg-light-surface-container hover:bg-light-surface-container-high border border-light-outline/70 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 text-light-on-surface transition"
+                  >
+                    <Download className="w-4 h-4 text-light-on-surface-variant" />
+                    <span>Download Scan File</span>
+                  </button>
+                )}
+              </div>
             </div>
           </section>
         ))
       )}
+
+      {/* Reusable Document Preview Modal */}
+      <DocumentPreviewModal
+        isOpen={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title={previewData.title}
+        documentUrl={previewData.url}
+        date={previewData.date}
+        hospitalOrLabName={previewData.facility}
+        observations={previewData.observations}
+      />
     </div>
   );
 }

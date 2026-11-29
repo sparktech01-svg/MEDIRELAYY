@@ -26,6 +26,7 @@ import type {
   ImagingReport,
 } from "@/types";
 import { Spinner } from "@/components/ui";
+import { PatientVoiceAssistant } from "@/components/patient/PatientVoiceAssistant";
 
 export default function PatientHomeDashboard() {
   const [patient, setPatient] = useState<Patient | null>(null);
@@ -343,6 +344,9 @@ export default function PatientHomeDashboard() {
           ))}
         </div>
       </section>
+
+      {/* Floating AI Voice Assistant */}
+      <PatientVoiceAssistant patient={patient} recentLabs={labs} />
     </div>
   );
 }
