@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { MediRelayLogo } from "@/components/brand/MediRelayLogo";
+import { ArrowLeft, User, Building2 } from "lucide-react";
 
 export default function HospitalLoginPage() {
   const router = useRouter();
@@ -67,17 +69,11 @@ export default function HospitalLoginPage() {
 
       <main className="flex-1 flex flex-col justify-center max-w-md mx-auto w-full py-6 space-y-5">
         {/* Brand Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary text-on-primary shadow-lg shadow-primary/25 relative">
-            <span className="material-symbols-outlined text-[36px]">vital_signs</span>
-            <span className="absolute -top-1 -right-1 w-5 h-5 bg-error text-white rounded-full flex items-center justify-center ring-2 ring-white">
-              <span className="material-symbols-outlined text-[12px]">favorite</span>
-            </span>
-          </div>
-          <div>
-            <h1 className="font-headline font-extrabold text-2xl text-primary tracking-tight">MediRelay</h1>
-            <p className="text-xs font-semibold text-light-on-surface-variant mt-0.5">Your Health History, Connected.</p>
-          </div>
+        <div className="text-center flex flex-col items-center">
+          <MediRelayLogo variant="full" size="md" />
+          <p className="text-xs font-semibold text-light-on-surface-variant mt-2">
+            Clinical Portal & Diagnostics Registry
+          </p>
         </div>
 
         {/* Mode Selector */}
@@ -86,11 +82,11 @@ export default function HospitalLoginPage() {
             href="/login/patient"
             className="py-2.5 rounded-xl text-light-on-surface-variant hover:text-light-on-surface transition flex items-center justify-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-[18px]">person</span>
+            <User className="w-4 h-4" />
             <span>Patient Login</span>
           </Link>
           <div className="bg-light-surface text-primary py-2.5 rounded-xl shadow-xs flex items-center justify-center gap-1.5">
-            <span className="material-symbols-outlined text-[18px]">local_hospital</span>
+            <Building2 className="w-4 h-4" />
             <span>Hospital Staff</span>
           </div>
         </div>
