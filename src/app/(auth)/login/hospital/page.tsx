@@ -88,6 +88,12 @@ export default function HospitalLoginPage() {
               Provider Login
             </button>
             <Link
+              href="/register/hospital"
+              className="block w-full bg-[#FFFFFF] hover:bg-[#EAF3FC] text-[#173B67] border border-[#DCE7F2] font-bold py-3 rounded-2xl text-xs shadow-xs transition"
+            >
+              Register New Hospital &amp; Connect HMS
+            </Link>
+            <Link
               href="/login/patient"
               className="block text-xs font-semibold text-[#64748B] hover:text-[#2878C8] transition"
             >
@@ -252,6 +258,15 @@ export default function HospitalLoginPage() {
               <span>{loading ? "Logging in..." : "Login"}</span>
             </button>
           </form>
+
+          <div className="pt-3 border-t border-[#DCE7F2] text-center">
+            <p className="text-xs text-[#64748B]">
+              New hospital or clinic?{" "}
+              <Link href="/register/hospital" className="text-[#2878C8] font-bold hover:underline">
+                Register &amp; Connect HMS API
+              </Link>
+            </p>
+          </div>
         </div>
       </main>
 

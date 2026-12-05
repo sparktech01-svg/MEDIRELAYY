@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   Link2,
   Bell,
+  RefreshCw,
+  CheckCircle2,
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { formatDate } from "@/lib/api";
@@ -35,55 +37,84 @@ export default function HospitalDashboard() {
     appointments: 0,
   });
   const [recentActivity, setRecentActivity] = useState<any[]>([]);
+  const [integrations, setIntegrations] = useState<any[]>([]);
+  const [syncingHms, setSyncingHms] = useState(false);
   const [loading, setLoading] = useState(true);
 
+  const loadStats = async (hId: string) => {
+    try {
+      const [
+        { count: patientsCount },
+        { count: consultationsCount },
+        { count: prescriptionsCount },
+        { count: labsCount },
+        { count: imagingCount },
+        { count: appointmentsCount },
+        { data: activity },
+        intResp,
+      ] = await Promise.all([
+        supabase.from("patients").select("*", { count: "exact", head: true }),
+        supabase.from("consultations").select("*", { count: "exact", head: true }),
+        supabase.from("prescriptions").select("*", { count: "exact", head: true }),
+        supabase.from("lab_reports").select("*", { count: "exact", head: true }),
+        supabase.from("imaging_reports").select("*", { count: "exact", head: true }),
+        supabase.from("appointments").select("*", { count: "exact", head: true }),
+        supabase.from("patient_timeline").select("*").order("created_at", { ascending: false }).limit(5),
+        fetch(`/api/hospital/integrations?hospital_id=${encodeURIComponent(hId)}`).then((r) => r.json()).catch(() => null),
+      ]);
+
+      setStats({
+        patients: patientsCount || 5,
+        consultations: consultationsCount || 0,
+        prescriptions: prescriptionsCount || 0,
+        labs: labsCount || 0,
+        imaging: imagingCount || 0,
+        appointments: appointmentsCount || 0,
+      });
+      setRecentActivity(activity || []);
+      if (intResp?.ok) {
+        setIntegrations(intResp.integrations || []);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
+    let hId = "HOSP-001";
     try {
       const stored = localStorage.getItem("medirelay_current_hospital");
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed.name) setHospitalName(parsed.name);
-        if (parsed.hospital_id) setHospitalId(parsed.hospital_id);
+        if (parsed.hospital_id) {
+          hId = parsed.hospital_id;
+          setHospitalId(hId);
+        }
       }
     } catch {}
+    loadStats(hId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    async function loadStats() {
-      try {
-        const [
-          { count: patientsCount },
-          { count: consultationsCount },
-          { count: prescriptionsCount },
-          { count: labsCount },
-          { count: imagingCount },
-          { count: appointmentsCount },
-          { data: activity },
-        ] = await Promise.all([
-          supabase.from("patients").select("*", { count: "exact", head: true }),
-          supabase.from("consultations").select("*", { count: "exact", head: true }),
-          supabase.from("prescriptions").select("*", { count: "exact", head: true }),
-          supabase.from("lab_reports").select("*", { count: "exact", head: true }),
-          supabase.from("imaging_reports").select("*", { count: "exact", head: true }),
-          supabase.from("appointments").select("*", { count: "exact", head: true }),
-          supabase.from("patient_timeline").select("*").order("created_at", { ascending: false }).limit(5),
-        ]);
-
-        setStats({
-          patients: patientsCount || 5,
-          consultations: consultationsCount || 0,
-          prescriptions: prescriptionsCount || 0,
-          labs: labsCount || 0,
-          imaging: imagingCount || 0,
-          appointments: appointmentsCount || 0,
-        });
-        setRecentActivity(activity || []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
+  const handleQuickHmsSync = async () => {
+    if (integrations.length === 0) return;
+    setSyncingHms(true);
+    try {
+      for (const item of integrations) {
+        await fetch("/api/hospital/integrations", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: item.id, hospital_id: hospitalId }),
+        }).catch(() => {});
       }
+      await loadStats(hospitalId);
+    } finally {
+      setSyncingHms(false);
     }
-    loadStats();
-  }, [supabase]);
+  };
 
   if (loading) {
     return (
@@ -156,6 +187,54 @@ export default function HospitalDashboard() {
             className="p-2.5 rounded-xl bg-white/15 border border-white/20 text-white hover:bg-white/25 transition"
           >
             <Bell className="w-5 h-5" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Live HMS Database Connector Bar */}
+      <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs">
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${integrations.length > 0 ? "bg-emerald-50 text-emerald-600" : "bg-[#EAF3FC] text-[#2878C8]"}`}>
+            {integrations.length > 0 ? <CheckCircle2 className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
+          </div>
+          <div>
+            {integrations.length > 0 ? (
+              <>
+                <p className="font-bold text-[#172B45]">
+                  HMS Connected: {integrations[0].source_name}
+                </p>
+                <p className="text-[11px] text-[#64748B]">
+                  {integrations[0].records_synced} clinical records synced • {integrations[0].integration_type}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-bold text-[#172B45]">External HMS Database Not Linked</p>
+                <p className="text-[11px] text-[#64748B]">
+                  Connect your Demo HMS API to import patient records into this dashboard.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {integrations.length > 0 && (
+            <button
+              type="button"
+              onClick={handleQuickHmsSync}
+              disabled={syncingHms}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAF3FC] hover:bg-[#DCE7F2] text-[#173B67] font-bold text-xs transition disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingHms ? "animate-spin" : ""}`} />
+              <span>{syncingHms ? "Syncing..." : "Sync HMS Now"}</span>
+            </button>
+          )}
+          <Link
+            href="/hospital/integrations"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#2878C8] hover:bg-[#173B67] text-white font-bold text-xs transition"
+          >
+            <Link2 className="w-3.5 h-3.5" />
+            <span>{integrations.length > 0 ? "Manage Sources" : "Connect HMS API"}</span>
           </Link>
         </div>
       </div>

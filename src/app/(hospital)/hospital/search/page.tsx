@@ -80,7 +80,7 @@ export default function HospitalPatientSearch() {
 
         <div className="flex items-center gap-1.5 flex-wrap pt-1">
           <span className="text-[11px] text-[#64748B] font-medium">Quick Demo IDs:</span>
-          {["MR-1001", "MR-1002", "MR-1003", "MR-1004", "MR-1005"].map((id) => (
+          {["MR-1001", "MR-1002", "MR-1003", "MR-2051", "MR-2052", "MR-2053"].map((id) => (
             <button
               key={id}
               onClick={() => {
