@@ -491,11 +491,29 @@ export async function uploadDocument(
 }
 
 export async function getDocumentUrl(path: string): Promise<string> {
+  const clean = String(path || "").trim();
+  if (!clean || clean === "lab-report-manual.pdf") {
+    throw new Error("No uploaded document file attached.");
+  }
+  if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("/")) {
+    return clean;
+  }
+
   const { data, error } = await supabase.storage
     .from("medical-documents")
-    .createSignedUrl(path, 3600);
-  if (error) throw new Error(error.message);
-  return data.signedUrl;
+    .createSignedUrl(clean, 3600);
+
+  if (!error && data?.signedUrl) {
+    return data.signedUrl;
+  }
+
+  // Fallback to public URL since medical-documents bucket is public
+  const { data: pub } = supabase.storage.from("medical-documents").getPublicUrl(clean);
+  if (pub?.publicUrl) {
+    return pub.publicUrl;
+  }
+
+  throw new Error(error?.message || "Unable to resolve document URL.");
 }
 
 // ===== Utility functions =====

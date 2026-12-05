@@ -90,8 +90,15 @@ RULES:
 Text to translate:
 "${text}"`;
 
-    const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.5-flash"];
+    const models = [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "gemini-flash-latest",
+      "gemini-2.5-flash",
+      "gemini-3.5-flash",
+    ];
     let translatedResult = "";
+    let lastError = "";
 
     for (const model of models) {
       try {
@@ -114,14 +121,20 @@ Text to translate:
           const json = await resp.json();
           translatedResult = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
           if (translatedResult) break;
+        } else {
+          lastError = `Model ${model} HTTP ${resp.status}`;
         }
       } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
         console.warn(`[Translate] Model ${model} failed:`, err);
       }
     }
 
     if (!translatedResult) {
-      return NextResponse.json({ error: "Translation could not be generated" }, { status: 500 });
+      return NextResponse.json(
+        { ok: false, error: `Translation could not be generated (${lastError || "no response"})` },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({

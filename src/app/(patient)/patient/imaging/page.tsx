@@ -6,6 +6,7 @@ import { fetchImagingReports, formatDate, getDocumentUrl } from "@/lib/api";
 import type { ImagingReport } from "@/types";
 import { Spinner } from "@/components/ui";
 import { DocumentPreviewModal } from "@/components/ui/DocumentPreviewModal";
+import { IndianLanguageTranslator } from "@/components/ui/IndianLanguageTranslator";
 import { Eye, Download, Image as ImageIcon, Sparkles } from "lucide-react";
 
 export default function ImagingGalleryPage() {
@@ -137,6 +138,11 @@ export default function ImagingGalleryPage() {
                   <strong className="text-primary font-semibold">Radiologist Report:</strong> {img.report_text}
                 </div>
               )}
+
+              <IndianLanguageTranslator
+                originalText={`${img.imaging_type || "Radiology Scan"}: ${img.report_text || "Examination completed."}`}
+                className="pt-1 border-t border-light-outline/40"
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 <button

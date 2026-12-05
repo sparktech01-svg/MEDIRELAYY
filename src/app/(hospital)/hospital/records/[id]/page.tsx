@@ -15,6 +15,7 @@ import {
   AlertTriangle,
   ShieldCheck,
   ShieldAlert,
+  Eye,
 } from "lucide-react";
 import {
   fetchPatientByMediRelayId,
@@ -26,6 +27,7 @@ import {
   formatDate,
   calculateAge,
   replayServerLogs,
+  getDocumentUrl,
 } from "@/lib/api";
 import { createClient } from "@/utils/supabase/client";
 import type {
@@ -37,6 +39,7 @@ import type {
   TimelineEntry,
 } from "@/types";
 import { Spinner, Modal } from "@/components/ui";
+import { DocumentPreviewModal } from "@/components/ui/DocumentPreviewModal";
 import { MaleAndFemaleDoctorsIllustration } from "@/components/illustrations/DoctorIllustrations";
 
 export default function HospitalPatientRecordDetail({
@@ -63,6 +66,67 @@ export default function HospitalPatientRecordDetail({
   const [handoffLoading, setHandoffLoading] = useState(false);
   const [handoffText, setHandoffText] = useState("");
   const [copied, setCopied] = useState(false);
+
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewData, setPreviewData] = useState<{
+    title: string;
+    url: string | null;
+    date?: string;
+    facility?: string;
+    parameters?: Array<{
+      parameter_name: string;
+      measured_value: string;
+      unit: string;
+      reference_range?: string;
+      abnormal_flag?: string;
+    }>;
+    observations?: string | null;
+  }>({ title: "", url: null });
+
+  const openLabPreview = async (l: LabReport) => {
+    let url: string | null = null;
+    if (l.document_url) {
+      try {
+        url = await getDocumentUrl(l.document_url);
+      } catch {
+        url = null;
+      }
+    }
+    setPreviewData({
+      title: l.test_name || "Laboratory Report",
+      url,
+      date: formatDate(l.report_date),
+      facility: l.laboratory_name || hospitalNames[l.hospital_id] || l.hospital_id,
+      parameters: (l.lab_report_parameters || []).map((p) => ({
+        parameter_name: p.parameter_name || "Parameter",
+        measured_value: p.measured_value || "—",
+        unit: p.unit || "",
+        reference_range: p.reference_range || undefined,
+        abnormal_flag: p.abnormal_flag || undefined,
+      })),
+      observations: l.observations,
+    });
+    setPreviewOpen(true);
+  };
+
+  const openImagingPreview = async (img: ImagingReport) => {
+    let url: string | null = null;
+    if (img.document_url) {
+      try {
+        url = await getDocumentUrl(img.document_url);
+      } catch {
+        url = null;
+      }
+    }
+    setPreviewData({
+      title: img.imaging_type || "Radiology Imaging",
+      url,
+      date: formatDate(img.imaging_date),
+      facility: `${img.radiologist_name || "Radiologist"} • ${hospitalNames[img.hospital_id] || img.hospital_id}`,
+      observations: img.report_text,
+    });
+    setPreviewOpen(true);
+  };
 
   useEffect(() => {
     const search = new URLSearchParams(window.location.search);
@@ -400,6 +464,14 @@ export default function HospitalPatientRecordDetail({
                       {l.laboratory_name || hospitalNames[l.hospital_id] || l.hospital_id}
                     </p>
                     <p className="text-[#64748B] text-[11px]">{l.observations}</p>
+                    <button
+                      type="button"
+                      onClick={() => openLabPreview(l)}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#2878C8] hover:underline"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{l.document_url ? "Preview Report & Data" : "View Lab Parameters"}</span>
+                    </button>
                   </div>
                 ))
               )}
@@ -424,6 +496,14 @@ export default function HospitalPatientRecordDetail({
                       {img.radiologist_name || "Radiologist"} • {hospitalNames[img.hospital_id] || img.hospital_id}
                     </p>
                     <p className="text-[#64748B] text-[11px]">{img.report_text}</p>
+                    <button
+                      type="button"
+                      onClick={() => openImagingPreview(img)}
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#2878C8] hover:underline"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                      <span>{img.document_url ? "Preview Scan Image" : "View Findings"}</span>
+                    </button>
                   </div>
                 ))
               )}
@@ -548,6 +628,17 @@ export default function HospitalPatientRecordDetail({
           </div>
         )}
       </Modal>
+
+      <DocumentPreviewModal
+        isOpen={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title={previewData.title}
+        documentUrl={previewData.url}
+        date={previewData.date}
+        hospitalOrLabName={previewData.facility}
+        extractedParameters={previewData.parameters}
+        observations={previewData.observations}
+      />
     </div>
   );
 }

@@ -48,6 +48,7 @@ export function DocumentPreviewModal({
   const [scale, setScale] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [activeTab, setActiveTab] = useState<"preview" | "parameters">("preview");
+  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     // Reset view settings when modal opens
@@ -55,6 +56,7 @@ export function DocumentPreviewModal({
       setScale(1);
       setRotation(0);
       setActiveTab("preview");
+      setImgError(false);
     }
   }, [isOpen, documentUrl]);
 
@@ -214,6 +216,25 @@ export function DocumentPreviewModal({
                     title={title}
                     className="w-full h-full rounded-lg border border-slate-200 bg-white"
                   />
+                ) : imgError ? (
+                  <div className="text-center p-8 text-light-on-surface-variant max-w-sm space-y-2">
+                    <AlertCircle className="w-10 h-10 mx-auto text-amber-500 opacity-80" />
+                    <p className="text-xs font-semibold text-light-on-surface">
+                      Could not render image preview inline.
+                    </p>
+                    <p className="text-[11px] text-light-on-surface-variant/80">
+                      Make sure the Supabase <code className="font-mono">medical-documents</code> bucket is public and the file was uploaded successfully.
+                    </p>
+                    <a
+                      href={documentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-semibold"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open File Directly</span>
+                    </a>
+                  </div>
                 ) : (
                   <div
                     className="transition-transform duration-200 ease-out origin-center"
@@ -225,6 +246,7 @@ export function DocumentPreviewModal({
                     <img
                       src={documentUrl}
                       alt={title}
+                      onError={() => setImgError(true)}
                       className="max-h-[75vh] w-auto object-contain rounded-lg shadow-md border border-slate-200/60"
                     />
                   </div>
