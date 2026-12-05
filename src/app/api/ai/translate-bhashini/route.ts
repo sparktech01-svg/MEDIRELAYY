@@ -73,7 +73,63 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2. High-Performance Fallback: Use Gemini for Medical Indian Translation
+    // 2. Try Google Cloud Translation API if GOOGLE_TRANSLATE_API_KEY is configured
+    const googleTranslateKey = process.env.GOOGLE_TRANSLATE_API_KEY;
+    if (googleTranslateKey) {
+      try {
+        const gtResp = await fetch(
+          `https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(googleTranslateKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              q: text,
+              source: source_language,
+              target: target_language,
+              format: "text",
+            }),
+          }
+        );
+        if (gtResp.ok) {
+          const gtData = await gtResp.json();
+          const translated = gtData?.data?.translations?.[0]?.translatedText || "";
+          if (translated) {
+            return NextResponse.json({
+              ok: true,
+              translated_text: translated,
+              provider: "google-translate",
+              target_language,
+            });
+          }
+        }
+      } catch (gtErr) {
+        console.warn("[GoogleTranslate] Error, falling back:", gtErr);
+      }
+    }
+
+    // 3. Free Zero-Key Translation (MyMemory API)
+    try {
+      const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
+        text.slice(0, 480)
+      )}&langpair=${encodeURIComponent(source_language)}|${encodeURIComponent(target_language)}`;
+      const mmResp = await fetch(mmUrl, { cache: "no-store" });
+      if (mmResp.ok) {
+        const mmData = await mmResp.json();
+        const translated = mmData?.responseData?.translatedText || "";
+        if (translated && mmData?.responseStatus === 200) {
+          return NextResponse.json({
+            ok: true,
+            translated_text: translated,
+            provider: "mymemory-free",
+            target_language,
+          });
+        }
+      }
+    } catch (mmErr) {
+      console.warn("[MyMemory] Error, falling back to Gemini:", mmErr);
+    }
+
+    // 4. High-Performance Fallback: Use Gemini for Medical Indian Translation
     const geminiApiKey = process.env.GEMINI_API_KEY;
     if (!geminiApiKey) {
       return NextResponse.json({ error: "Translation API credentials not found" }, { status: 500 });
