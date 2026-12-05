@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { fetchTimeline, formatDate } from "@/lib/api";
+import { createClient } from "@/utils/supabase/client";
 import type { TimelineEntry } from "@/types";
 import { Spinner } from "@/components/ui";
 
 export default function MedicalTimelinePage() {
+  const supabase = createClient();
   const [timeline, setTimeline] = useState<TimelineEntry[]>([]);
+  const [hospitalNames, setHospitalNames] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
@@ -15,28 +18,36 @@ export default function MedicalTimelinePage() {
     async function load() {
       try {
         const mri = localStorage.getItem("medirelay_current_mri") || "MR-1001";
-        const tl = await fetchTimeline(mri);
+        const [tl, { data: hospitals }] = await Promise.all([
+          fetchTimeline(mri),
+          supabase.from("hospitals").select("hospital_id, name"),
+        ]);
         setTimeline(tl);
+        const map: Record<string, string> = {};
+        (hospitals || []).forEach((h: { hospital_id: string; name: string }) => {
+          map[h.hospital_id] = h.name;
+        });
+        setHospitalNames(map);
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [supabase]);
 
   const filtered = filter === "all" ? timeline : timeline.filter((t) => t.event_type === filter);
 
   if (loading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6">
-        <Spinner className="w-8 h-8 text-primary" />
-        <p className="text-xs text-light-on-surface-variant mt-2">Loading medical timeline...</p>
+        <Spinner className="w-8 h-8 text-[#2878C8]" />
+        <p className="text-xs text-[#64748B] mt-2">Loading medical timeline...</p>
       </div>
     );
   }
 
   const filters = [
-    { key: "all", label: "All Events" },
+    { key: "all", label: "All Records" },
     { key: "consultation", label: "Consultations" },
     { key: "prescription", label: "Prescriptions" },
     { key: "lab_report", label: "Lab Reports" },
@@ -45,126 +56,104 @@ export default function MedicalTimelinePage() {
   ];
 
   return (
-    <div className="px-4 sm:px-6 pt-5 pb-6 space-y-4">
-      <div>
-        <h1 className="font-headline font-bold text-xl text-light-on-surface leading-tight">Medical Timeline</h1>
-        <p className="text-xs text-light-on-surface-variant">Chronological Synchronized Health Records</p>
-      </div>
-
-      {/* Patient Context Badge */}
-      <div className="bg-primary-container/60 border border-primary/20 rounded-2xl p-3 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <span className="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+    <div className="space-y-4 pb-6">
+      <div className="bg-gradient-to-r from-[#173B67] to-[#2878C8] text-white px-5 py-4 rounded-b-3xl sm:rounded-2xl sm:mx-6 sm:mt-4 shadow-sm flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/patient/dashboard"
+            aria-label="Back to dashboard"
+            className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
+          >
+            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          </Link>
           <div>
-            <span className="text-xs font-bold text-on-primary-container block">Connected Health History</span>
-            <span className="text-[11px] text-primary">Synchronized across Registered Hospitals</span>
+            <h1 className="font-headline font-bold text-lg leading-tight">Medical Timeline</h1>
+            <p className="text-[11px] text-[#EAF3FC]/85">Chronological Synchronized Health Records</p>
           </div>
         </div>
-        <span className="text-[11px] font-mono text-primary font-bold bg-white px-2 py-0.5 rounded-md shadow-xs">
-          {new Date().getFullYear()}
+        <span className="text-[11px] font-mono font-bold bg-white/15 border border-white/20 px-2.5 py-0.5 rounded-full">
+          {filtered.length} Events
         </span>
       </div>
 
-      {/* Category Filter Pills */}
-      <div className="overflow-x-auto no-scrollbar flex items-center gap-2 pb-1">
-        {filters.map((f) => (
-          <button
-            key={f.key}
-            onClick={() => setFilter(f.key)}
-            className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all ${
-              filter === f.key
-                ? "bg-primary text-on-primary font-semibold shadow-sm"
-                : "bg-light-surface text-light-on-surface-variant border border-light-outline/70 font-medium hover:border-primary"
-            }`}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      <div className="px-4 sm:px-6 space-y-4">
+        <div className="overflow-x-auto no-scrollbar flex items-center gap-2 pb-1">
+          {filters.map((f) => (
+            <button
+              key={f.key}
+              onClick={() => setFilter(f.key)}
+              className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all ${
+                filter === f.key
+                  ? "bg-[#2878C8] text-white font-semibold shadow-sm"
+                  : "bg-[#FFFFFF] text-[#64748B] border border-[#DCE7F2] font-medium hover:border-[#2878C8] hover:text-[#173B67]"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
 
-      {/* Vertical Connected Timeline Track */}
-      <div className="relative pl-6 space-y-5 pt-2">
-        <div className="absolute left-3 top-3 bottom-4 w-0.5 bg-gradient-to-b from-primary via-light-outline to-slate-200" />
+        <div className="relative pl-7 space-y-4 pt-1">
+          <div className="absolute left-3 top-3 bottom-4 w-0.5 bg-[#DCE7F2]" />
 
-        {filtered.length === 0 ? (
-          <div className="bg-light-surface border border-light-outline/70 rounded-2xl p-6 text-center text-xs text-light-on-surface-variant">
-            No events found in this category.
-          </div>
-        ) : (
-          filtered.map((item, idx) => {
-            const isConsult = item.event_type === "consultation";
-            const isRx = item.event_type === "prescription";
-            const isLab = item.event_type === "lab_report";
-            const isImg = item.event_type === "imaging_report";
+          {filtered.length === 0 ? (
+            <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-6 text-center text-xs text-[#64748B]">
+              No events found in this category.
+            </div>
+          ) : (
+            filtered.map((item, idx) => {
+              const isConsult = item.event_type === "consultation";
+              const isRx = item.event_type === "prescription";
+              const isLab = item.event_type === "lab_report";
+              const isImg = item.event_type === "imaging_report";
 
-            return (
-              <div key={item.id || idx} className="relative group">
-                {/* Node Marker */}
-                <div
-                  className={`absolute -left-6 top-1.5 w-6 h-6 rounded-full text-on-primary ring-4 ring-light-surface flex items-center justify-center shadow-xs ${
-                    isConsult
-                      ? "bg-primary"
-                      : isRx
-                      ? "bg-secondary"
-                      : isLab
-                      ? "bg-warning"
-                      : isImg
-                      ? "bg-primary"
-                      : "bg-accent-600"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[14px]">
-                    {isConsult
-                      ? "stethoscope"
-                      : isRx
-                      ? "pill"
-                      : isLab
-                      ? "biotech"
-                      : isImg
-                      ? "radiology"
-                      : "calendar_today"}
-                  </span>
-                </div>
+              return (
+                <div key={item.id || idx} className="relative">
+                  <span className="absolute -left-[21px] top-6 w-2.5 h-2.5 rounded-full bg-[#2878C8] ring-4 ring-[#F5F9FE]" />
 
-                {/* Event Card */}
-                <div className="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                        isConsult
-                          ? "bg-primary-container text-primary"
+                  <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-4 shadow-xs flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 bg-[#EAF3FC] text-[#2878C8]">
+                      <span className="material-symbols-outlined text-[22px]">
+                        {isConsult
+                          ? "stethoscope"
                           : isRx
-                          ? "bg-secondary-container text-on-secondary-container"
+                          ? "medication"
                           : isLab
-                          ? "bg-warning-container text-on-warning-container"
-                          : "bg-light-surface-container text-light-on-surface"
-                      }`}
-                    >
-                      {item.event_type.replace("_", " ")}
-                    </span>
-                    <span className="text-xs font-mono font-semibold text-light-on-surface-variant">
-                      {formatDate(item.event_date)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="font-headline font-bold text-sm text-light-on-surface">{item.title}</h3>
-                    <p className="text-xs text-light-on-surface-variant mt-0.5">{item.description}</p>
-                  </div>
-
-                  {item.hospital_id && (
-                    <div className="pt-2 border-t border-light-surface-container flex items-center justify-between text-[11px] text-light-on-surface-variant">
-                      <span>Facility: {item.hospital_id}</span>
-                      <span className="text-primary font-semibold flex items-center gap-0.5">
-                        Verified Record <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                          ? "biotech"
+                          : isImg
+                          ? "radiology"
+                          : "calendar_today"}
                       </span>
                     </div>
-                  )}
+
+                    <div className="flex-1 min-w-0 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-mono font-semibold text-[#64748B]">
+                          {formatDate(item.event_date)}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#EAF3FC] text-[#173B67] border border-[#DCE7F2]">
+                          {item.event_type.replace("_", " ")}
+                        </span>
+                      </div>
+
+                      <h3 className="font-headline font-bold text-sm text-[#172B45]">{item.title}</h3>
+                      <p className="text-xs text-[#64748B] leading-relaxed">{item.description}</p>
+
+                      {item.hospital_id && (
+                        <div className="pt-2 border-t border-[#DCE7F2] flex items-center justify-between text-[11px] text-[#64748B]">
+                          <span>{hospitalNames[item.hospital_id] || item.hospital_id}</span>
+                          <span className="text-[#2878C8] font-semibold flex items-center gap-0.5">
+                            Verified <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            );
-          })
-        )}
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );

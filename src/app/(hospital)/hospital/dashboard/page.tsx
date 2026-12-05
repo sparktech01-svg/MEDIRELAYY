@@ -11,14 +11,21 @@ import {
   Calendar,
   Search,
   Activity,
-  ArrowRight,
+  Sparkles,
+  FilePlus2,
+  ShieldCheck,
+  Link2,
+  Bell,
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { formatDate } from "@/lib/api";
 import { Spinner, StatCard } from "@/components/ui";
+import { MaleDoctorAvatar } from "@/components/illustrations/DoctorIllustrations";
 
 export default function HospitalDashboard() {
   const supabase = createClient();
+  const [hospitalName, setHospitalName] = useState("City Care Hospital");
+  const [hospitalId, setHospitalId] = useState("HOSP-001");
   const [stats, setStats] = useState({
     patients: 0,
     consultations: 0,
@@ -31,6 +38,15 @@ export default function HospitalDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    try {
+      const stored = localStorage.getItem("medirelay_current_hospital");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed.name) setHospitalName(parsed.name);
+        if (parsed.hospital_id) setHospitalId(parsed.hospital_id);
+      }
+    } catch {}
+
     async function loadStats() {
       try {
         const [
@@ -72,22 +88,98 @@ export default function HospitalDashboard() {
   if (loading) {
     return (
       <div className="min-h-[50vh] flex flex-col items-center justify-center">
-        <Spinner className="w-8 h-8 text-accent-600" />
-        <p className="text-xs text-slate-500 mt-2">Loading hospital statistics...</p>
+        <Spinner className="w-8 h-8 text-[#2878C8]" />
+        <p className="text-xs text-[#64748B] mt-2">Loading clinical workspace...</p>
       </div>
     );
   }
 
+  const providerTiles = [
+    {
+      href: "/hospital/search",
+      title: "Patient History Search",
+      subtitle: `${stats.patients} registered`,
+      icon: Search,
+    },
+    {
+      href: "/hospital/consultations",
+      title: "Record Reconstruction",
+      subtitle: "Consultations & notes",
+      icon: FilePlus2,
+    },
+    {
+      href: "/hospital/labs",
+      title: "Incoming Records",
+      subtitle: "AI Lab OCR & upload",
+      icon: Microscope,
+    },
+    {
+      href: "/hospital/integrations",
+      title: "Data Source Integration",
+      subtitle: "HMS API connectors",
+      icon: Link2,
+    },
+    {
+      href: "/hospital/records/MR-1001?tab=sources",
+      title: "Source Verification",
+      subtitle: "Provenance & signoff",
+      icon: ShieldCheck,
+    },
+    {
+      href: "/hospital/handoff",
+      title: "AI Handoff Reports",
+      subtitle: "Generate clinical summary",
+      icon: Sparkles,
+    },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Clinical Dashboard</h1>
-          <p className="text-xs text-slate-500">Overview of patient encounters and department workload</p>
+      {/* Unified Navy/Blue Provider Welcome Header */}
+      <div className="bg-gradient-to-br from-[#173B67] to-[#2878C8] text-white rounded-2xl p-5 shadow-md flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <MaleDoctorAvatar className="w-14 h-14 shrink-0 ring-2 ring-white/30 rounded-full" />
+          <div>
+            <h1 className="font-headline text-xl font-bold tracking-tight">
+              Hi, Dr. Arun
+            </h1>
+            <p className="text-xs text-[#EAF3FC] font-medium">
+              Healthcare Provider • <span className="font-semibold text-white">{hospitalName}</span>{" "}
+              <span className="font-mono text-[11px] text-[#EAF3FC]/80">({hospitalId})</span>
+            </p>
+          </div>
         </div>
-        <Link href="/hospital/search" className="btn-primary bg-accent-600 hover:bg-accent-700 text-xs py-2">
-          <Search className="w-4 h-4" /> Patient Lookup
-        </Link>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/hospital/notifications"
+            aria-label="Provider alerts"
+            className="p-2.5 rounded-xl bg-white/15 border border-white/20 text-white hover:bg-white/25 transition"
+          >
+            <Bell className="w-5 h-5" />
+          </Link>
+        </div>
+      </div>
+
+      {/* 2x3 Clinical Action Grid (Unified White Cards + Light Blue Icons) */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {providerTiles.map((tile) => {
+          const Icon = tile.icon;
+          return (
+            <Link
+              key={tile.title}
+              href={tile.href}
+              className="bg-[#FFFFFF] border border-[#DCE7F2] hover:border-[#2878C8] rounded-2xl p-4 shadow-xs hover:shadow-md transition flex flex-col items-center text-center"
+            >
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center mb-2.5 bg-[#EAF3FC] text-[#2878C8]">
+                <Icon className="w-6 h-6" />
+              </div>
+              <span className="font-headline text-xs sm:text-sm font-bold text-[#172B45] leading-snug">
+                {tile.title}
+              </span>
+              <span className="text-[11px] text-[#64748B] mt-0.5">{tile.subtitle}</span>
+            </Link>
+          );
+        })}
       </div>
 
       {/* 6 Stats Grid */}
@@ -100,47 +192,30 @@ export default function HospitalDashboard() {
         <StatCard icon={<Calendar className="w-5 h-5" />} label="Follow-up Visits" value={stats.appointments} color="cyan" />
       </div>
 
-      {/* Quick Action Buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Link href="/hospital/consultations" className="card p-3 text-center hover:border-accent-200 transition-colors">
-          <Stethoscope className="w-5 h-5 mx-auto text-accent-600 mb-1" />
-          <span className="text-xs font-semibold text-slate-800">Add Consult</span>
-        </Link>
-        <Link href="/hospital/prescriptions" className="card p-3 text-center hover:border-accent-200 transition-colors">
-          <Pill className="w-5 h-5 mx-auto text-success-600 mb-1" />
-          <span className="text-xs font-semibold text-slate-800">New Rx</span>
-        </Link>
-        <Link href="/hospital/labs" className="card p-3 text-center hover:border-accent-200 transition-colors">
-          <Microscope className="w-5 h-5 mx-auto text-amber-600 mb-1" />
-          <span className="text-xs font-semibold text-slate-800">AI Lab Upload</span>
-        </Link>
-        <Link href="/hospital/followups" className="card p-3 text-center hover:border-accent-200 transition-colors">
-          <Calendar className="w-5 h-5 mx-auto text-primary-600 mb-1" />
-          <span className="text-xs font-semibold text-slate-800">Book Visit</span>
-        </Link>
-      </div>
-
       {/* Recent Activity Timeline */}
-      <div className="card p-5 space-y-4">
+      <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-5 space-y-4 shadow-xs">
         <div className="flex items-center justify-between">
-          <h3 className="section-title">
-            <Activity className="w-4 h-4 text-accent-600" /> Recent Clinical Encounters
+          <h3 className="font-headline font-bold text-sm text-[#172B45] flex items-center gap-2">
+            <Activity className="w-4 h-4 text-[#2878C8]" /> Recent Clinical Encounters
           </h3>
-          <span className="text-xs text-slate-400">Live Hospital Feed</span>
+          <span className="text-xs text-[#64748B]">Live Hospital Feed</span>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-[#DCE7F2]">
           {recentActivity.map((item, idx) => (
-            <div key={item.id || idx} className="py-3 flex items-center justify-between text-xs">
-              <div>
-                <p className="font-bold text-slate-800">{item.title}</p>
-                <p className="text-slate-500 mt-0.5">{item.description}</p>
+            <div key={item.id || idx} className="py-3 flex items-center justify-between text-xs gap-3">
+              <div className="min-w-0">
+                <p className="font-bold text-[#172B45] truncate">{item.title}</p>
+                <p className="text-[#64748B] mt-0.5 line-clamp-1">{item.description}</p>
               </div>
               <div className="text-right shrink-0">
-                <span className="font-mono text-accent-700 font-bold bg-accent-50 px-2 py-0.5 rounded text-[11px]">
+                <Link
+                  href={`/hospital/records/${item.medi_relay_id}`}
+                  className="font-mono text-[#173B67] font-bold bg-[#EAF3FC] hover:bg-[#DCE7F2] px-2.5 py-0.5 rounded-full text-[11px] border border-[#DCE7F2]"
+                >
                   {item.medi_relay_id}
-                </span>
-                <p className="text-[10px] text-slate-400 mt-1">{formatDate(item.event_date)}</p>
+                </Link>
+                <p className="text-[10px] text-[#64748B] mt-1">{formatDate(item.event_date)}</p>
               </div>
             </div>
           ))}

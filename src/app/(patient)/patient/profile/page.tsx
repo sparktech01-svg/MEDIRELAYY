@@ -101,7 +101,7 @@ export default function PatientProfilePage() {
 
       {/* Patient Identity Badge with Gradient Top Header */}
       <section className="bg-light-surface border border-light-outline/80 rounded-2xl p-4 shadow-sm text-center relative overflow-hidden">
-        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-r from-primary to-[#00838F]" />
+        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-r from-[#173B67] to-[#2878C8]" />
 
         <div className="relative pt-4 flex flex-col items-center">
           <div className="w-20 h-20 rounded-2xl bg-white text-primary ring-4 ring-white shadow-md flex items-center justify-center font-headline font-bold text-2xl">

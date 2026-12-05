@@ -17,8 +17,27 @@ export interface Patient {
   emergency_contact_number: string | null;
   emergency_info: string | null;
   known_allergies: string | null;
+  demo_internal_ref?: string | null;
+  demo_aadhaar_masked?: string | null;
+  aadhaar_verified?: boolean;
+  verification_method?: string | null;
+  verified_at?: string | null;
   registration_date: string | null;
   account_status: string | null;
+}
+
+export interface SimulatedAadhaarRecord {
+  id?: string;
+  internal_patient_ref: string;
+  masked_aadhaar: string;
+  full_name: string;
+  date_of_birth: string;
+  gender: "Male" | "Female" | "Other" | string;
+  address: string;
+  phone_number?: string | null;
+  city?: string | null;
+  state?: string | null;
+  pin_code?: string | null;
 }
 
 export interface Hospital {

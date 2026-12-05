@@ -58,14 +58,14 @@ export default function HospitalProfile() {
         <p className="text-xs text-slate-500">Registry credentials and facility parameters</p>
       </div>
 
-      <div className="card p-6 bg-slate-900 text-white flex items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-accent-600 flex items-center justify-center font-bold text-2xl">
+      <div className="bg-gradient-to-br from-[#173B67] to-[#2878C8] text-white rounded-2xl p-6 shadow-md flex items-center gap-4">
+        <div className="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 text-white flex items-center justify-center font-bold text-2xl shrink-0">
           <Building2 className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-lg font-bold">{hospital.name}</h2>
-          <p className="text-xs font-mono text-accent-400 font-semibold">{hospital.hospital_id}</p>
-          <p className="text-xs text-slate-400 mt-1">{hospital.address}</p>
+          <h2 className="font-headline text-lg font-bold text-white">{hospital.name}</h2>
+          <p className="text-xs font-mono text-[#EAF3FC] font-semibold">{hospital.hospital_id}</p>
+          <p className="text-xs text-[#EAF3FC]/85 mt-1">{hospital.address}</p>
         </div>
       </div>
 

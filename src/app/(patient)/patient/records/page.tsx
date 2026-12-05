@@ -35,8 +35,8 @@ export default function RecordsHubPage() {
   if (loading) {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center p-6">
-        <Spinner className="w-8 h-8 text-primary" />
-        <p className="text-xs text-light-on-surface-variant mt-2 font-medium">Loading records vault...</p>
+        <Spinner className="w-8 h-8 text-[#2878C8]" />
+        <p className="text-xs text-[#64748B] mt-2 font-medium">Loading records vault...</p>
       </div>
     );
   }
@@ -48,15 +48,13 @@ export default function RecordsHubPage() {
       desc: "Complete blood counts, metabolic panels & biological ranges",
       icon: "biotech",
       count: counts.labs,
-      color: "bg-warning-container text-on-warning-container",
     },
     {
       href: "/patient/prescriptions",
       title: "Prescriptions & Medicines",
       desc: "Active regimens, dosage frequencies & adherence tracking",
-      icon: "pill",
+      icon: "medication",
       count: counts.rx,
-      color: "bg-secondary-container text-on-secondary-container",
     },
     {
       href: "/patient/imaging",
@@ -64,7 +62,6 @@ export default function RecordsHubPage() {
       desc: "Radiology reports, X-rays, CT & MRI scans",
       icon: "radiology",
       count: counts.imaging,
-      color: "bg-primary-container text-primary",
     },
     {
       href: "/patient/timeline",
@@ -72,7 +69,6 @@ export default function RecordsHubPage() {
       desc: "Complete chronological event history across healthcare providers",
       icon: "timeline",
       count: counts.consults + counts.rx + counts.labs + counts.imaging,
-      color: "bg-accent-50 text-accent-700",
     },
     {
       href: "/patient/appointments",
@@ -80,43 +76,51 @@ export default function RecordsHubPage() {
       desc: "Consultations, care visits and clinical review schedules",
       icon: "calendar_today",
       count: null,
-      color: "bg-light-surface-container-high text-light-on-surface",
     },
   ];
 
   return (
-    <div className="px-4 sm:px-6 pt-5 pb-6 space-y-4">
-      <div>
-        <h1 className="font-headline font-bold text-xl text-light-on-surface leading-tight">Medical Records Vault</h1>
-        <p className="text-xs text-light-on-surface-variant">Verified Clinical History &amp; Test Results</p>
+    <div className="space-y-4 pb-6">
+      <div className="bg-gradient-to-r from-[#173B67] to-[#2878C8] text-white px-5 py-4 rounded-b-3xl sm:rounded-2xl sm:mx-6 sm:mt-4 shadow-sm flex items-center gap-3">
+        <Link
+          href="/patient/dashboard"
+          aria-label="Back to dashboard"
+          className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition"
+        >
+          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+        </Link>
+        <div>
+          <h1 className="font-headline font-bold text-lg leading-tight">Medical Records Vault</h1>
+          <p className="text-[11px] text-[#EAF3FC]/85">Verified Clinical History &amp; Test Results</p>
+        </div>
       </div>
 
-      <div className="space-y-3">
+      <div className="px-4 sm:px-6 space-y-3">
         {sections.map((sec) => (
           <Link
             key={sec.href}
             href={sec.href}
-            className="bg-light-surface border border-light-outline/70 hover:border-primary/50 rounded-2xl p-4 shadow-sm flex items-center justify-between group transition"
+            className="bg-[#FFFFFF] border border-[#DCE7F2] hover:border-[#2878C8] rounded-2xl p-4 shadow-xs flex items-center justify-between group transition"
           >
             <div className="flex items-center gap-3.5">
-              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${sec.color}`}>
+              <div className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 bg-[#EAF3FC] text-[#2878C8]">
                 <span className="material-symbols-outlined text-[24px]">{sec.icon}</span>
               </div>
               <div>
-                <h3 className="font-headline font-bold text-sm text-light-on-surface group-hover:text-primary transition">
+                <h3 className="font-headline font-bold text-sm text-[#172B45] group-hover:text-[#2878C8] transition">
                   {sec.title}
                 </h3>
-                <p className="text-xs text-light-on-surface-variant mt-0.5 line-clamp-1">{sec.desc}</p>
+                <p className="text-xs text-[#64748B] mt-0.5 line-clamp-1">{sec.desc}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               {sec.count !== null && (
-                <span className="font-mono text-xs font-bold bg-light-surface-container px-2 py-0.5 rounded-full text-light-on-surface-variant">
+                <span className="font-mono text-xs font-bold bg-[#EAF3FC] border border-[#DCE7F2] px-2.5 py-0.5 rounded-full text-[#173B67]">
                   {sec.count}
                 </span>
               )}
-              <span className="material-symbols-outlined text-light-on-surface-variant group-hover:text-primary group-hover:translate-x-1 transition-all">
+              <span className="material-symbols-outlined text-[#64748B] group-hover:text-[#2878C8] group-hover:translate-x-1 transition-all">
                 chevron_right
               </span>
             </div>

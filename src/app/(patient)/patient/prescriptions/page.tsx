@@ -119,7 +119,7 @@ export default function PrescriptionsMedicinesPage() {
                             ? "bg-amber-100 text-amber-800"
                             : isAfternoon
                             ? "bg-blue-100 text-blue-800"
-                            : "bg-purple-100 text-purple-800"
+                            : "bg-[#EAF3FC] text-[#173B67]"
                         }`}
                       >
                         <span className="material-symbols-outlined text-[14px]">

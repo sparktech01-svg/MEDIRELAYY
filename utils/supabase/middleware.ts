@@ -40,16 +40,18 @@ export const updateSession = async (request: NextRequest) => {
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+  const patientMriCookie = request.cookies.get('medirelay_patient_mri')?.value;
+  const hospitalIdCookie = request.cookies.get('medirelay_hospital_id')?.value;
 
   // Protect /patient routes
-  if (pathname.startsWith('/patient') && !user) {
+  if (pathname.startsWith('/patient') && !user && !patientMriCookie) {
     const url = request.nextUrl.clone();
     url.pathname = '/login/patient';
     return NextResponse.redirect(url);
   }
 
   // Protect /hospital routes
-  if (pathname.startsWith('/hospital') && !user) {
+  if (pathname.startsWith('/hospital') && !user && !hospitalIdCookie) {
     const url = request.nextUrl.clone();
     url.pathname = '/login/hospital';
     return NextResponse.redirect(url);

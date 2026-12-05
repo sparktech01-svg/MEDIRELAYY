@@ -112,23 +112,23 @@ export function PatientHealthRagChat({
 
   return (
     <>
-      {/* Trigger Button inside Dashboard */}
-      <div className="card p-4 sm:p-5 bg-gradient-to-br from-primary-container/40 via-light-surface to-light-surface border-2 border-primary/20 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Trigger Button inside Dashboard matching unified Navy/Blue AI Health Summary card */}
+      <div className="bg-[#FFFFFF] rounded-2xl p-4 sm:p-5 border border-[#DCE7F2] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
-            <Sparkles className="w-6 h-6 text-cyan-200" />
+          <div className="w-12 h-12 rounded-2xl bg-[#173B67] text-white flex items-center justify-center shrink-0 shadow-sm">
+            <Sparkles className="w-6 h-6 text-[#EAF3FC]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-headline font-bold text-sm text-light-on-surface">
-                MediRelay Health Record AI
+              <h3 className="font-headline font-bold text-sm text-[#172B45]">
+                Patient Health Summary
               </h3>
-              <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                RAG Grounded
+              <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full bg-[#EAF3FC] text-[#173B67] border border-[#DCE7F2]">
+                AI Grounded
               </span>
             </div>
-            <p className="text-xs text-light-on-surface-variant mt-0.5">
-              Ask questions about your lab tests, doctor diagnoses, and medications in plain language.
+            <p className="text-xs text-[#64748B] mt-0.5">
+              AI-generated insights from your lab tests, consultations, and medications.
             </p>
           </div>
         </div>
@@ -136,7 +136,7 @@ export function PatientHealthRagChat({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="btn-primary text-xs py-2.5 px-4 shrink-0 flex items-center gap-2 shadow-xs"
+          className="bg-[#2878C8] hover:bg-[#173B67] text-white font-semibold rounded-xl text-xs py-2.5 px-4 shrink-0 flex items-center gap-2 shadow-xs transition"
         >
           <MessageSquare className="w-4 h-4" />
           <span>Ask Health Assistant</span>
