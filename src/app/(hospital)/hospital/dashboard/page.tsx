@@ -18,6 +18,9 @@ import {
   Bell,
   RefreshCw,
   CheckCircle2,
+  MessageSquare,
+  Receipt,
+  Clock,
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { formatDate } from "@/lib/api";
@@ -38,6 +41,9 @@ export default function HospitalDashboard() {
   });
   const [recentActivity, setRecentActivity] = useState<any[]>([]);
   const [integrations, setIntegrations] = useState<any[]>([]);
+  const [admissions, setAdmissions] = useState<any[]>([]);
+  const [bills, setBills] = useState<any[]>([]);
+  const [opdQueue, setOpdQueue] = useState<any[]>([]);
   const [syncingHms, setSyncingHms] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -52,6 +58,9 @@ export default function HospitalDashboard() {
         { count: appointmentsCount },
         { data: activity },
         intResp,
+        admResp,
+        billResp,
+        opdResp,
       ] = await Promise.all([
         supabase.from("patients").select("*", { count: "exact", head: true }),
         supabase.from("consultations").select("*", { count: "exact", head: true }),
@@ -61,6 +70,9 @@ export default function HospitalDashboard() {
         supabase.from("appointments").select("*", { count: "exact", head: true }),
         supabase.from("patient_timeline").select("*").order("created_at", { ascending: false }).limit(5),
         fetch(`/api/hospital/integrations?hospital_id=${encodeURIComponent(hId)}`).then((r) => r.json()).catch(() => null),
+        fetch("/api/admissions?portal=hospital", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/billing?portal=hospital", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
+        fetch("/api/opd/registrations?portal=hospital", { cache: "no-store" }).then((r) => r.json()).catch(() => null),
       ]);
 
       setStats({
@@ -74,6 +86,15 @@ export default function HospitalDashboard() {
       setRecentActivity(activity || []);
       if (intResp?.ok) {
         setIntegrations(intResp.integrations || []);
+      }
+      if (admResp?.ok) {
+        setAdmissions(admResp.conversations || []);
+      }
+      if (billResp?.ok) {
+        setBills(billResp.bills || []);
+      }
+      if (opdResp?.ok) {
+        setOpdQueue(opdResp.registrations || []);
       }
     } catch (err) {
       console.error(err);
@@ -125,6 +146,13 @@ export default function HospitalDashboard() {
     );
   }
 
+  const activeAdmissionsCount = admissions.filter((a) => a.admission_status === "admitted").length;
+  const unreadChatCount = admissions.reduce((acc, a) => acc + (a.unread_count || 0), 0);
+  const pendingBillsCount = bills.filter((b) => b.payment_status !== "Paid").length;
+  const opdWaitingCount = opdQueue.filter(
+    (q) => q.queue_status === "Waiting" || q.queue_status === "In Consultation"
+  ).length;
+
   const providerTiles = [
     {
       href: "/hospital/search",
@@ -161,6 +189,33 @@ export default function HospitalDashboard() {
       title: "AI Handoff Reports",
       subtitle: "Generate clinical summary",
       icon: Sparkles,
+    },
+    {
+      href: "/hospital/chat",
+      title: "Admission Chat Management",
+      subtitle:
+        activeAdmissionsCount > 0
+          ? `${activeAdmissionsCount} active${unreadChatCount > 0 ? ` • ${unreadChatCount} unread` : ""}`
+          : "Admit & message patients",
+      icon: MessageSquare,
+    },
+    {
+      href: "/hospital/billing",
+      title: "Billing Management",
+      subtitle:
+        bills.length > 0
+          ? `${bills.length} bills • ${pendingBillsCount} pending`
+          : "Invoices & payment status",
+      icon: Receipt,
+    },
+    {
+      href: "/hospital/opd",
+      title: "OPD Queue Management",
+      subtitle:
+        opdWaitingCount > 0
+          ? `${opdWaitingCount} active in queue`
+          : "Doctor-wise queues & wait ETA",
+      icon: Clock,
     },
   ];
 
@@ -237,6 +292,37 @@ export default function HospitalDashboard() {
             <span>{integrations.length > 0 ? "Manage Sources" : "Connect HMS API"}</span>
           </Link>
         </div>
+      </div>
+
+      {/* Admission Chat Management Bar */}
+      <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 text-xs">
+          <div className="w-9 h-9 rounded-xl bg-[#EAF3FC] text-[#2878C8] flex items-center justify-center shrink-0">
+            <MessageSquare className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="font-bold text-[#172B45]">Admission Chat Management</p>
+              {unreadChatCount > 0 && (
+                <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  {unreadChatCount} unread
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-[#64748B]">
+              {activeAdmissionsCount > 0
+                ? `${activeAdmissionsCount} active inpatient admission${activeAdmissionsCount === 1 ? "" : "s"} open for temporary messaging`
+                : "Register inpatient admissions to start temporary admission chats until discharge"}
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/hospital/chat"
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#173B67] hover:bg-[#2878C8] text-white font-bold text-xs transition shrink-0"
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>Manage Admissions &amp; Chat</span>
+        </Link>
       </div>
 
       {/* 2x3 Clinical Action Grid (Unified White Cards + Light Blue Icons) */}

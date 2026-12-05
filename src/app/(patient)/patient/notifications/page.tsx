@@ -53,6 +53,9 @@ export default function NotificationsCenterPage() {
     appointment: "calendar_today",
     lab_report: "biotech",
     medical_record: "vital_signs",
+    admission_chat: "forum",
+    billing: "receipt_long",
+    opd_queue: "schedule",
   };
 
   return (
@@ -73,6 +76,9 @@ export default function NotificationsCenterPage() {
       <div className="overflow-x-auto no-scrollbar flex items-center gap-2 pb-1">
         {[
           { key: "all", label: `All (${items.length})` },
+          { key: "admission_chat", label: "Admission Chat" },
+          { key: "billing", label: "Medical Bills" },
+          { key: "opd_queue", label: "OPD Queue" },
           { key: "prescription", label: "Medicine Reminders" },
           { key: "appointment", label: "Appointments" },
           { key: "medical_record", label: "Medical Records" },
@@ -133,6 +139,39 @@ export default function NotificationsCenterPage() {
                   <span className="inline-block mt-2 bg-error-container text-error text-[10px] font-bold px-2 py-0.5 rounded-full">
                     Urgent Clinical Follow-up
                   </span>
+                )}
+                {item.conversation_id && (
+                  <div className="mt-2">
+                    <Link
+                      href={`/patient/chat?conversation=${item.conversation_id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2878C8] hover:text-[#173B67] hover:underline"
+                    >
+                      <span>Open Admission Chat →</span>
+                    </Link>
+                  </div>
+                )}
+                {item.bill_id && (
+                  <div className="mt-2">
+                    <Link
+                      href={`/patient/bills?bill=${item.bill_id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2878C8] hover:text-[#173B67] hover:underline"
+                    >
+                      <span>View Medical Bill →</span>
+                    </Link>
+                  </div>
+                )}
+                {item.opd_registration_id && (
+                  <div className="mt-2">
+                    <Link
+                      href="/patient/opd"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#2878C8] hover:text-[#173B67] hover:underline"
+                    >
+                      <span>Track OPD Queue →</span>
+                    </Link>
+                  </div>
                 )}
               </div>
 

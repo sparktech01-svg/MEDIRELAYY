@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -16,7 +16,7 @@ import {
 import { MediRelayLogo } from "@/components/brand/MediRelayLogo";
 import { StateDistrictPicker } from "@/components/forms/StateDistrictPicker";
 import { PasswordStrengthMeter } from "@/components/forms/PasswordStrengthMeter";
-import { DEMO_HMS_API_KEY, DEMO_HMS_ENDPOINT_PATH } from "@/lib/data/demo-hms-dataset";
+import { DEMO_HMS_ENDPOINT_PATH, type DemoHmsConnectorConfig } from "@/lib/data/demo-hms-dataset";
 
 export default function HospitalRegisterPage() {
   const router = useRouter();
@@ -40,6 +40,18 @@ export default function HospitalRegisterPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [demoConnector, setDemoConnector] = useState<DemoHmsConnectorConfig | null>(null);
+
+  useEffect(() => {
+    fetch("/api/demo-hms/config")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && d.connector) {
+          setDemoConnector(d.connector);
+        }
+      })
+      .catch(() => null);
+  }, []);
   const [createdResult, setCreatedResult] = useState<{
     hospital: { hospital_id: string; name: string; city: string; state: string };
     sync_result?: {
@@ -54,13 +66,24 @@ export default function HospitalRegisterPage() {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const fillDemoHms = () => {
+  const fillDemoHms = async () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
+    let cfg = demoConnector;
+    if (!cfg) {
+      const res = await fetch("/api/demo-hms/config").then((r) => r.json()).catch(() => null);
+      if (res?.ok && res.connector) {
+        cfg = res.connector;
+        setDemoConnector(res.connector);
+      } else if (res?.error) {
+        setError(res.error);
+      }
+    }
+    const endpointPath = cfg?.endpoint_path || DEMO_HMS_ENDPOINT_PATH;
     setConnectHms(true);
-    setSourceName(form.name ? `${form.name} HMS` : "Apex Clinical HMS");
-    setIntegrationType("REST API Integration");
-    setEndpointUrl(`${origin}${DEMO_HMS_ENDPOINT_PATH}`);
-    setApiKey(DEMO_HMS_API_KEY);
+    setSourceName(form.name ? `${form.name} HMS` : cfg?.source_name || "Apex Clinical HMS");
+    setIntegrationType(cfg?.integration_type || "REST API Integration");
+    setEndpointUrl(endpointPath.startsWith("http") ? endpointPath : `${origin}${endpointPath}`);
+    setApiKey(cfg?.api_key || "");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -378,7 +401,7 @@ export default function HospitalRegisterPage() {
                       required={connectHms}
                       value={apiKey}
                       onChange={(e) => setApiKey(e.target.value)}
-                      placeholder={DEMO_HMS_API_KEY}
+                      placeholder={demoConnector?.api_key || "Enter x-hms-api-key from Supabase"}
                       className="w-full rounded-xl border border-[#DCE7F2] bg-white px-3 py-2 font-mono text-xs focus:border-[#2878C8] focus:outline-none"
                     />
                   </div>

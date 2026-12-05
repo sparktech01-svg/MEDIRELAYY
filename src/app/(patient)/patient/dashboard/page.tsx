@@ -24,6 +24,9 @@ import type {
   Prescription,
   LabReport,
   ImagingReport,
+  AdmissionConversationSummary,
+  MedicalBill,
+  OpdRegistration,
 } from "@/types";
 import { Spinner } from "@/components/ui";
 import { PatientVoiceAssistant } from "@/components/patient/PatientVoiceAssistant";
@@ -38,6 +41,9 @@ export default function PatientHomeDashboard() {
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [labs, setLabs] = useState<LabReport[]>([]);
   const [imaging, setImaging] = useState<ImagingReport[]>([]);
+  const [admissions, setAdmissions] = useState<AdmissionConversationSummary[]>([]);
+  const [bills, setBills] = useState<MedicalBill[]>([]);
+  const [opdTokens, setOpdTokens] = useState<OpdRegistration[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,7 +54,7 @@ export default function PatientHomeDashboard() {
         setPatient(p);
 
         if (p) {
-          const [rem, appt, tl, cons, presc, l, img] = await Promise.all([
+          const [rem, appt, tl, cons, presc, l, img, admRes, billRes, opdRes] = await Promise.all([
             fetchReminders(p.medi_relay_id),
             fetchAppointments(p.medi_relay_id),
             fetchTimeline(p.medi_relay_id),
@@ -56,6 +62,15 @@ export default function PatientHomeDashboard() {
             fetchPrescriptions(p.medi_relay_id),
             fetchLabReports(p.medi_relay_id),
             fetchImagingReports(p.medi_relay_id),
+            fetch("/api/admissions?portal=patient", { cache: "no-store" })
+              .then((r) => r.json())
+              .catch(() => null),
+            fetch("/api/billing?portal=patient", { cache: "no-store" })
+              .then((r) => r.json())
+              .catch(() => null),
+            fetch("/api/opd/registrations?portal=patient", { cache: "no-store" })
+              .then((r) => r.json())
+              .catch(() => null),
           ]);
           setReminders(rem);
           setAppointments(appt);
@@ -64,6 +79,15 @@ export default function PatientHomeDashboard() {
           setPrescriptions(presc);
           setLabs(l);
           setImaging(img);
+          if (admRes?.ok) {
+            setAdmissions(admRes.conversations || []);
+          }
+          if (billRes?.ok) {
+            setBills(billRes.bills || []);
+          }
+          if (opdRes?.ok) {
+            setOpdTokens(opdRes.registrations || []);
+          }
         }
       } catch (err) {
         console.error("Dashboard load failed", err);
@@ -90,6 +114,15 @@ export default function PatientHomeDashboard() {
   }
 
   const firstName = patient?.full_name ? patient.full_name.split(" ")[0] : "Priya";
+  const activeAdmissions = admissions.filter(
+    (a) => a.conversation_status === "active" && a.admission_status === "admitted"
+  );
+  const totalChatUnread = admissions.reduce((acc, a) => acc + (a.unread_count || 0), 0);
+  const pendingBills = bills.filter((b) => b.payment_status !== "Paid");
+  const totalBalanceDue = bills.reduce((acc, b) => acc + Number(b.balance_due || 0), 0);
+  const activeOpdTokens = opdTokens.filter(
+    (t) => t.queue_status === "Waiting" || t.queue_status === "In Consultation"
+  );
 
   const quickTiles = [
     {
@@ -127,6 +160,33 @@ export default function PatientHomeDashboard() {
       title: "Connected Providers",
       subtitle: `${appointments.length} visits`,
       icon: "local_hospital",
+    },
+    {
+      href: "/patient/chat",
+      title: "Admission Chat",
+      subtitle:
+        activeAdmissions.length > 0
+          ? `${activeAdmissions.length} active${totalChatUnread > 0 ? ` • ${totalChatUnread} unread` : ""}`
+          : `${admissions.length} stay${admissions.length === 1 ? "" : "s"}`,
+      icon: "forum",
+    },
+    {
+      href: "/patient/bills",
+      title: "Medical Bills",
+      subtitle:
+        bills.length > 0
+          ? `${pendingBills.length} pending • ${bills.length} total`
+          : "Invoices & billing",
+      icon: "receipt_long",
+    },
+    {
+      href: "/patient/opd",
+      title: "OPD Registration",
+      subtitle:
+        activeOpdTokens.length > 0
+          ? `Token ${activeOpdTokens[0].token_number} • ~${Math.round(Number(activeOpdTokens[0].predicted_wait_minutes || 0))}m wait`
+          : "Queue & wait prediction",
+      icon: "schedule",
     },
   ];
 
@@ -194,6 +254,191 @@ export default function PatientHomeDashboard() {
               </div>
             </Link>
           ))}
+        </section>
+
+        {/* My OPD Token & Live Queue Tracking Section */}
+        <section aria-label="OPD Queue Tracking">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[#2878C8] text-[20px]">schedule</span>
+              <h3 className="font-headline font-bold text-sm text-[#172B45]">
+                OPD Registration &amp; Live Queue
+              </h3>
+            </div>
+            <Link href="/patient/opd" className="text-xs font-semibold text-[#2878C8] hover:text-[#173B67] hover:underline flex items-center gap-0.5">
+              <span>{activeOpdTokens.length > 0 ? "Track Queue" : "Register OPD"}</span>
+              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+            </Link>
+          </div>
+
+          {activeOpdTokens.length > 0 ? (
+            <div className="bg-[#FFFFFF] border-2 border-[#DCE7F2] rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono text-xs font-bold bg-[#173B67] text-white px-2.5 py-0.5 rounded-full">
+                    {activeOpdTokens[0].token_number}
+                  </span>
+                  <span className="text-[10px] font-bold bg-[#EAF3FC] text-[#2878C8] border border-[#DCE7F2] px-2 py-0.5 rounded-full">
+                    {activeOpdTokens[0].queue_status}
+                  </span>
+                </div>
+                <h4 className="font-headline font-bold text-sm text-[#172B45] truncate">
+                  {activeOpdTokens[0].doctor_name} • {activeOpdTokens[0].department_name}
+                </h4>
+                <p className="text-[11px] text-[#64748B]">
+                  {activeOpdTokens[0].hospital_name} •{" "}
+                  {activeOpdTokens[0].queue_status === "In Consultation"
+                    ? "Your consultation is underway"
+                    : `${activeOpdTokens[0].patients_ahead_count} ahead • Est. wait ~${Math.round(Number(activeOpdTokens[0].predicted_wait_minutes || 0))} min`}
+                </p>
+              </div>
+
+              <Link
+                href="/patient/opd"
+                className="bg-[#2878C8] hover:bg-[#173B67] text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-xs text-center transition shrink-0"
+              >
+                Live Queue Tracking
+              </Link>
+            </div>
+          ) : (
+            <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+              <div className="text-xs">
+                <p className="font-bold text-[#172B45]">Book Doctor-Wise OPD Queue Token</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  Select hospital, department &amp; doctor to view real-time estimated wait times.
+                </p>
+              </div>
+              <Link
+                href="/patient/opd"
+                className="bg-[#EAF3FC] hover:bg-[#DCE7F2] text-[#173B67] font-bold px-3.5 py-2 rounded-xl text-xs transition text-center shrink-0"
+              >
+                Register for OPD
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* Admission Chat Section (Active & Previous Hospital Stays) */}
+        <section aria-label="Admission Chat">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[#2878C8] text-[20px]">forum</span>
+              <h3 className="font-headline font-bold text-sm text-[#172B45]">Admission Chat</h3>
+              {totalChatUnread > 0 && (
+                <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  {totalChatUnread} unread
+                </span>
+              )}
+            </div>
+            <Link href="/patient/chat" className="text-xs font-semibold text-[#2878C8] hover:text-[#173B67] hover:underline flex items-center gap-0.5">
+              <span>{admissions.length > 0 ? "All Chats" : "Open"}</span>
+              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+            </Link>
+          </div>
+
+          {activeAdmissions.length > 0 ? (
+            <div className="space-y-2.5">
+              {activeAdmissions.map((adm) => (
+                <div
+                  key={adm.conversation_id}
+                  className="bg-[#FFFFFF] border-2 border-[#DCE7F2] rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Active Admission
+                      </span>
+                      <span className="font-mono text-[11px] font-bold text-[#173B67] bg-[#EAF3FC] px-2 py-0.5 rounded-full">
+                        {adm.admission_code}
+                      </span>
+                      {adm.unread_count > 0 && (
+                        <span className="bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                          {adm.unread_count} new
+                        </span>
+                      )}
+                    </div>
+                    <h4 className="font-headline font-bold text-sm text-[#172B45] truncate">
+                      {adm.hospital_name}
+                    </h4>
+                    <p className="text-[11px] text-[#64748B]">
+                      Admitted {formatDate(adm.admission_date)}
+                      {adm.expected_discharge_date
+                        ? ` • Expected discharge: ${formatDate(adm.expected_discharge_date)}`
+                        : ""}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={`/patient/chat?conversation=${adm.conversation_id}`}
+                    className="bg-[#2878C8] hover:bg-[#173B67] text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-xs text-center transition shrink-0"
+                  >
+                    Open Admission Chat
+                  </Link>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-4 flex items-center justify-between gap-3 shadow-xs">
+              <div className="text-xs">
+                <p className="font-bold text-[#172B45]">
+                  {admissions.length > 0
+                    ? `${admissions.length} Previous Admission Conversation${admissions.length > 1 ? "s" : ""}`
+                    : "No Active Hospital Admission"}
+                </p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  {admissions.length > 0
+                    ? "View read-only chat history from past hospital stays."
+                    : "A hospital chat activates automatically when a hospital admits you."}
+                </p>
+              </div>
+              <Link
+                href="/patient/chat"
+                className="bg-[#EAF3FC] hover:bg-[#DCE7F2] text-[#173B67] font-bold px-3.5 py-2 rounded-xl text-xs transition shrink-0"
+              >
+                View History
+              </Link>
+            </div>
+          )}
+        </section>
+
+        {/* Medical Bills Section */}
+        <section aria-label="Medical Bills">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-1.5">
+              <span className="material-symbols-outlined text-[#2878C8] text-[20px]">receipt_long</span>
+              <h3 className="font-headline font-bold text-sm text-[#172B45]">Medical Bills</h3>
+              {pendingBills.length > 0 && (
+                <span className="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  {pendingBills.length} pending
+                </span>
+              )}
+            </div>
+            <Link href="/patient/bills" className="text-xs font-semibold text-[#2878C8] hover:text-[#173B67] hover:underline flex items-center gap-0.5">
+              <span>View All Bills</span>
+              <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+            </Link>
+          </div>
+
+          <div className="bg-[#FFFFFF] border border-[#DCE7F2] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div className="text-xs space-y-0.5">
+              <p className="font-bold text-[#172B45]">
+                {bills.length === 0
+                  ? "No Medical Bills Recorded"
+                  : pendingBills.length > 0
+                  ? `₹${totalBalanceDue.toLocaleString("en-IN", { minimumFractionDigits: 2 })} pending across ${pendingBills.length} bill(s)`
+                  : `All ${bills.length} bill(s) settled`}
+              </p>
+              <p className="text-[11px] text-[#64748B]">
+                Access itemized charges and download private invoice PDFs across hospitals.
+              </p>
+            </div>
+            <Link
+              href="/patient/bills"
+              className="bg-[#EAF3FC] hover:bg-[#DCE7F2] text-[#173B67] font-bold px-3.5 py-2 rounded-xl text-xs transition text-center shrink-0"
+            >
+              Open Medical Bills
+            </Link>
+          </div>
         </section>
 
         {/* AI Health Summary & Grounded RAG Assistant */}

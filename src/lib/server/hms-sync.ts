@@ -1,7 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  DEMO_HMS_API_KEY,
-  DEMO_HMS_DATASET,
   DEMO_HMS_ENDPOINT_PATH,
   type DemoHmsPatientPayload,
 } from "@/lib/data/demo-hms-dataset";
@@ -44,14 +42,47 @@ export async function fetchAndSyncFromHmsEndpoint(params: {
 
   let payload: { source_system?: string; patients?: DemoHmsPatientPayload[]; error?: string };
 
-  // Fast internal path if targeting built-in Demo HMS endpoint, still strictly enforcing API key
+  // Fast internal path if targeting built-in Supabase-backed Demo HMS endpoint, still strictly enforcing API key
   if (resolvedUrl.pathname === DEMO_HMS_ENDPOINT_PATH) {
-    if (!apiKey || apiKey.trim() !== DEMO_HMS_API_KEY) {
-      throw new Error("401 Unauthorized from HMS Endpoint: Invalid or missing Demo HMS API Key.");
+    const trimmedKey = apiKey?.trim() || "";
+    if (!trimmedKey) {
+      throw new Error("401 Unauthorized from HMS Endpoint: Missing Demo HMS API Key.");
     }
+
+    const { data: rpcData, error: rpcErr } = await supabase.rpc("fetch_hms_dataset_by_api_key", {
+      p_api_key: trimmedKey,
+      p_medi_relay_id: null,
+    });
+
+    if (rpcErr) {
+      const migrationMissing =
+        rpcErr.code === "PGRST202" ||
+        rpcErr.code === "42883" ||
+        rpcErr.message?.includes("fetch_hms_dataset_by_api_key");
+      throw new Error(
+        migrationMissing
+          ? "Run supabase/migrations/20261206_supabase_hms_and_api_integration_datasets.sql in Supabase SQL Editor first."
+          : rpcErr.message
+      );
+    }
+
+    const rpc = (rpcData || {}) as {
+      ok?: boolean;
+      unauthorized?: boolean;
+      error?: string;
+      source_system?: string;
+      patients?: DemoHmsPatientPayload[];
+    };
+
+    if (!rpc.ok) {
+      throw new Error(
+        rpc.error || "401 Unauthorized from HMS Endpoint: Invalid or inactive Demo HMS API Key."
+      );
+    }
+
     payload = {
-      source_system: DEMO_HMS_DATASET.source_system,
-      patients: DEMO_HMS_DATASET.patients,
+      source_system: rpc.source_system,
+      patients: rpc.patients,
     };
   } else {
     const headers: Record<string, string> = {

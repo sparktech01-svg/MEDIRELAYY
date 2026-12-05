@@ -26,18 +26,46 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
       }
       const { data: notifs } = await supabase
         .from("notifications")
-        .select("id")
+        .select("id, target_role")
         .eq("medi_relay_id", storedMri)
         .eq("is_read", false);
-      setUnreadCount(notifs?.length || 0);
+      const patientNotifs = (notifs || []).filter((n: { target_role?: string | null }) => n.target_role !== "hospital");
+      setUnreadCount(patientNotifs.length);
     }
     loadIdentity();
+
+    const storedMri = (typeof window !== "undefined" && localStorage.getItem("medirelay_current_mri")) || "MR-1001";
+    const channel = supabase
+      .channel(`patient-layout-notifs:${storedMri}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "notifications",
+          filter: `medi_relay_id=eq.${storedMri}`,
+        },
+        () => {
+          loadIdentity();
+        }
+      )
+      .on("broadcast", { event: "admission_alert" }, () => {
+        loadIdentity();
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [supabase]);
 
   const navItems = [
     { href: "/patient/dashboard", label: "Home", icon: "home" },
     { href: "/patient/timeline", label: "Timeline", icon: "timeline" },
     { href: "/patient/records", label: "Reports", icon: "description" },
+    { href: "/patient/chat", label: "Chat", icon: "forum" },
+    { href: "/patient/bills", label: "Bills", icon: "receipt_long" },
+    { href: "/patient/opd", label: "OPD", icon: "schedule" },
     { href: "/patient/profile", label: "Profile", icon: "person" },
   ];
 
@@ -155,7 +183,7 @@ export default function PatientLayout({ children }: { children: React.ReactNode 
           </Link>
         </div>
 
-        {navItems.slice(2).map((item) => {
+        {navItems.slice(2).filter((i) => i.href !== "/patient/chat" && i.href !== "/patient/bills" && i.href !== "/patient/opd").map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href === "/patient/records" &&

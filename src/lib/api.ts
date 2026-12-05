@@ -103,7 +103,7 @@ export async function fetchNotifications(mri: string): Promise<Notification[]> {
     .eq("medi_relay_id", mri)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data as Notification[]) || [];
+  return ((data as Notification[]) || []).filter((n) => n.target_role !== "hospital");
 }
 
 export async function fetchTimeline(mri: string): Promise<TimelineEntry[]> {

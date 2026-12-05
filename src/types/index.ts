@@ -196,12 +196,212 @@ export interface Notification {
   id: string;
   patient_id: string | null;
   medi_relay_id: string | null;
+  hospital_id?: string | null;
+  target_role?: "patient" | "hospital" | string | null;
+  admission_id?: string | null;
+  conversation_id?: string | null;
+  bill_id?: string | null;
+  opd_registration_id?: string | null;
   category: string;
   title: string;
   body: string | null;
   is_urgent: boolean;
   is_read: boolean;
   created_at: string;
+}
+
+export interface PatientAdmission {
+  id: string;
+  admission_code: string;
+  patient_id: string;
+  medi_relay_id: string;
+  patient_name?: string;
+  hospital_id: string;
+  hospital_name?: string;
+  admission_date: string;
+  expected_discharge_date: string | null;
+  actual_discharge_date: string | null;
+  status: "admitted" | "discharged";
+  admission_notes: string | null;
+  admitted_by_staff: string | null;
+  discharged_at?: string | null;
+  created_at: string;
+}
+
+export interface AdmissionConversationSummary {
+  conversation_id: string;
+  conversation_status: "active" | "closed";
+  activated_at: string;
+  closed_at: string | null;
+  last_message_at: string;
+  admission_id: string;
+  admission_code: string;
+  patient_id: string;
+  medi_relay_id: string;
+  patient_name: string;
+  patient_gender?: string | null;
+  patient_blood_group?: string | null;
+  hospital_id: string;
+  hospital_name: string;
+  admission_date: string;
+  expected_discharge_date: string | null;
+  actual_discharge_date: string | null;
+  admission_status: "admitted" | "discharged";
+  admission_notes: string | null;
+  admitted_by_staff: string | null;
+  unread_count: number;
+  last_message_preview?: string | null;
+  last_message_sender_role?: "patient" | "hospital" | null;
+}
+
+export interface AdmissionChatMessage {
+  id: string;
+  conversation_id: string;
+  admission_id: string;
+  sender_role: "patient" | "hospital";
+  sender_id: string;
+  sender_name: string;
+  message_text: string;
+  read_at: string | null;
+  created_at: string;
+}
+
+export type BillCategory =
+  | "Consultation"
+  | "Treatment"
+  | "Pharmacy/Medicines"
+  | "Laboratory"
+  | "Other medical services";
+
+export type BillPaymentStatus = "Paid" | "Unpaid" | "Partially Paid";
+
+export interface MedicalBillItem {
+  id: string;
+  bill_id: string;
+  description: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+}
+
+export interface MedicalBillAttachment {
+  id: string;
+  bill_id: string;
+  file_name: string;
+  file_path: string;
+  mime_type: string;
+  file_size: number;
+  uploaded_by_staff?: string | null;
+  created_at: string;
+}
+
+export interface MedicalBillPayment {
+  id: string;
+  bill_id: string;
+  amount_recorded: number;
+  payment_status: BillPaymentStatus;
+  payment_date: string | null;
+  payment_reference?: string | null;
+  notes?: string | null;
+  recorded_by_staff?: string | null;
+  created_at: string;
+}
+
+export interface MedicalBill {
+  id: string;
+  bill_number: string;
+  patient_id: string;
+  medi_relay_id: string;
+  patient_name: string;
+  hospital_id: string;
+  hospital_name: string;
+  bill_date: string;
+  bill_category: BillCategory;
+  subtotal: number;
+  total_amount: number;
+  amount_paid: number;
+  balance_due: number;
+  payment_status: BillPaymentStatus;
+  payment_date: string | null;
+  notes: string | null;
+  created_by_staff: string | null;
+  created_at: string;
+  updated_at: string;
+  items: MedicalBillItem[];
+  attachments: MedicalBillAttachment[];
+  payments: MedicalBillPayment[];
+}
+
+export type OpdQueueStatus =
+  | "Waiting"
+  | "In Consultation"
+  | "Completed"
+  | "Cancelled"
+  | "Missed";
+
+export type OpdPriorityType = "normal" | "emergency";
+
+export type DoctorAvailabilityStatus =
+  | "available"
+  | "on_break"
+  | "unavailable"
+  | "in_emergency";
+
+export interface HospitalDepartment {
+  id: string;
+  hospital_id: string;
+  name: string;
+  default_avg_minutes: number;
+}
+
+export interface OpdDoctorOption {
+  id: string;
+  hospital_id: string;
+  department_id: string | null;
+  name: string;
+  specialization: string | null;
+  availability_status: DoctorAvailabilityStatus;
+  break_duration_minutes: number;
+  manual_delay_minutes: number;
+  status_note: string | null;
+}
+
+export interface OpdRegistration {
+  id: string;
+  hospital_id: string;
+  hospital_name?: string;
+  department_id: string;
+  department_name: string;
+  doctor_id: string;
+  doctor_name: string;
+  doctor_availability_status?: DoctorAvailabilityStatus;
+  doctor_status_note?: string | null;
+  patient_id: string;
+  medi_relay_id: string;
+  patient_name?: string;
+  queue_date: string;
+  token_seq?: number;
+  token_number: string;
+  priority_type: OpdPriorityType;
+  queue_status: OpdQueueStatus;
+  chief_complaint: string | null;
+  registered_at: string;
+  consultation_started_at: string | null;
+  consultation_completed_at: string | null;
+  actual_duration_minutes: number | null;
+  predicted_wait_minutes: number;
+  estimated_consultation_at: string;
+  patients_ahead_count: number;
+  updated_at?: string;
+}
+
+export interface DoctorQueueSummaryStat {
+  doctor_id: string;
+  department_id: string | null;
+  default_avg_minutes: number;
+  doctor_completed_count: number;
+  doctor_avg_minutes: number | null;
+  department_avg_minutes: number | null;
 }
 
 export interface TimelineEntry {

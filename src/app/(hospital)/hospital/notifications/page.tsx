@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell, CheckCheck, FileText, Pill, Calendar, Building2 } from "lucide-react";
+import Link from "next/link";
+import { Bell, FileText, Pill, Calendar, MessageSquare, Receipt, Clock } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { formatDateTime } from "@/lib/api";
 import { Spinner, EmptyState, Badge } from "@/components/ui";
@@ -14,12 +15,31 @@ export default function HospitalNotificationsPage() {
   useEffect(() => {
     async function load() {
       try {
+        let hId = "HOSP-001";
+        try {
+          const stored = localStorage.getItem("medirelay_current_hospital");
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            if (parsed.hospital_id) hId = parsed.hospital_id.toUpperCase();
+          }
+        } catch {}
+
         const { data } = await supabase
           .from("notifications")
           .select("*")
           .order("created_at", { ascending: false })
-          .limit(30);
-        setItems(data || []);
+          .limit(40);
+
+        const scoped = (data || []).filter((n: any) => {
+          if (n.target_role === "hospital") {
+            return String(n.hospital_id || "").toUpperCase() === hId;
+          }
+          if (n.hospital_id && String(n.hospital_id).toUpperCase() !== hId) {
+            return false;
+          }
+          return true;
+        });
+        setItems(scoped);
       } finally {
         setLoading(false);
       }
@@ -59,7 +79,13 @@ export default function HospitalNotificationsPage() {
           {items.map((n) => (
             <div key={n.id} className="py-3.5 flex items-start gap-3">
               <div className="w-9 h-9 rounded-xl bg-accent-50 text-accent-700 flex items-center justify-center shrink-0 mt-0.5">
-                {n.category === "prescription" ? (
+                {n.category === "admission_chat" ? (
+                  <MessageSquare className="w-4 h-4" />
+                ) : n.category === "billing" ? (
+                  <Receipt className="w-4 h-4" />
+                ) : n.category === "opd_queue" ? (
+                  <Clock className="w-4 h-4" />
+                ) : n.category === "prescription" ? (
                   <Pill className="w-4 h-4" />
                 ) : n.category === "appointment" ? (
                   <Calendar className="w-4 h-4" />
@@ -73,13 +99,37 @@ export default function HospitalNotificationsPage() {
                   <span className="text-[10px] text-slate-400 shrink-0">{formatDateTime(n.created_at)}</span>
                 </div>
                 <p className="text-slate-600 mt-0.5">{n.body}</p>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-1 flex items-center gap-2 flex-wrap">
                   <span className="font-mono text-[10px] text-accent-700 font-semibold bg-slate-50 px-1.5 py-0.5 rounded">
                     Patient {n.medi_relay_id}
                   </span>
                   <Badge variant={n.is_urgent ? "error" : "default"}>
                     {n.is_urgent ? "Urgent Action" : n.category.replace("_", " ")}
                   </Badge>
+                  {n.conversation_id && n.target_role === "hospital" && (
+                    <Link
+                      href={`/hospital/chat?conversation=${n.conversation_id}`}
+                      className="text-[11px] font-bold text-[#2878C8] hover:underline"
+                    >
+                      Open Admission Chat →
+                    </Link>
+                  )}
+                  {n.bill_id && (
+                    <Link
+                      href={`/hospital/billing?bill=${n.bill_id}`}
+                      className="text-[11px] font-bold text-[#2878C8] hover:underline"
+                    >
+                      Open Bill →
+                    </Link>
+                  )}
+                  {n.opd_registration_id && (
+                    <Link
+                      href="/hospital/opd"
+                      className="text-[11px] font-bold text-[#2878C8] hover:underline"
+                    >
+                      Open OPD Queue →
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>

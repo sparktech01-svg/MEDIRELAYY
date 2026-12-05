@@ -85,6 +85,7 @@ Make sure these SQL migrations have been run in your **Supabase SQL Editor**:
 1. `supabase/schema.sql` (base tables)
 2. `supabase/migrations/20261204_hospital_integrations.sql` (creates `hospital_integrations` table)
 3. `supabase/migrations/20261205_hospital_integrations_api_key.sql` (adds `api_key`, `api_key_masked`, and `synced_patient_ids` columns)
+4. `supabase/migrations/20261206_supabase_hms_and_api_integration_datasets.sql` (creates & seeds separate `hms_api_integrations_dataset` + `hms_demo_dataset` tables and RPCs in Supabase — zero dataset stored in app code)
 
 ---
 

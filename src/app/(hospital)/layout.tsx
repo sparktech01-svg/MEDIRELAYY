@@ -19,6 +19,9 @@ import {
   Bell,
   Link2,
   Sparkles,
+  MessageSquare,
+  Receipt,
+  Clock,
 } from "lucide-react";
 
 export default function HospitalLayout({ children }: { children: React.ReactNode }) {
@@ -54,6 +57,9 @@ export default function HospitalLayout({ children }: { children: React.ReactNode
     { href: "/hospital/imaging", label: "Imaging Reports", icon: ImageIcon },
     { href: "/hospital/integrations", label: "Data Source Integration", icon: Link2 },
     { href: "/hospital/handoff", label: "AI Handoff Reports", icon: Sparkles },
+    { href: "/hospital/chat", label: "Admission Chat", icon: MessageSquare },
+    { href: "/hospital/billing", label: "Billing Management", icon: Receipt },
+    { href: "/hospital/opd", label: "OPD Queue Management", icon: Clock },
     { href: "/hospital/followups", label: "Follow-ups", icon: Calendar },
     { href: "/hospital/notifications", label: "Facility Alerts", icon: Bell },
     { href: "/hospital/profile", label: "Hospital Profile", icon: HospitalIcon },

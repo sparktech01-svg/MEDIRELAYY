@@ -20,7 +20,7 @@ import {
 import { Spinner, Modal } from "@/components/ui";
 import { formatDateTime } from "@/lib/api";
 import { MaleAndFemaleDoctorsIllustration } from "@/components/illustrations/DoctorIllustrations";
-import { DEMO_HMS_API_KEY, DEMO_HMS_ENDPOINT_PATH } from "@/lib/data/demo-hms-dataset";
+import { DEMO_HMS_ENDPOINT_PATH, type DemoHmsConnectorConfig } from "@/lib/data/demo-hms-dataset";
 
 interface IntegrationConnector {
   id: string;
@@ -57,6 +57,8 @@ export default function HospitalIntegrationsPage() {
   } | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [selectedDetails, setSelectedDetails] = useState<IntegrationConnector | null>(null);
+  const [demoConnector, setDemoConnector] = useState<DemoHmsConnectorConfig | null>(null);
+  const [demoConfigMissing, setDemoConfigMissing] = useState(false);
 
   const loadIntegrations = useCallback(async (hId: string) => {
     try {
@@ -85,6 +87,18 @@ export default function HospitalIntegrationsPage() {
     } catch {}
     setHospitalId(hId);
     loadIntegrations(hId);
+
+    fetch("/api/demo-hms/config")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.ok && d.connector) {
+          setDemoConnector(d.connector);
+          setDemoConfigMissing(false);
+        } else if (d?.migration_required) {
+          setDemoConfigMissing(true);
+        }
+      })
+      .catch(() => null);
   }, [loadIntegrations]);
 
   const copyValue = (label: string, val: string) => {
@@ -95,11 +109,16 @@ export default function HospitalIntegrationsPage() {
 
   const fillDemoConnector = () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    setSourceName(`${hospitalName} Demo HMS`);
-    setIntegrationType("REST API Integration");
-    setEndpointUrl(`${origin}${DEMO_HMS_ENDPOINT_PATH}`);
-    setApiKey(DEMO_HMS_API_KEY);
-    setFormError(null);
+    const endpointPath = demoConnector?.endpoint_path || DEMO_HMS_ENDPOINT_PATH;
+    setSourceName(demoConnector?.source_name || `${hospitalName} Demo HMS`);
+    setIntegrationType(demoConnector?.integration_type || "REST API Integration");
+    setEndpointUrl(endpointPath.startsWith("http") ? endpointPath : `${origin}${endpointPath}`);
+    setApiKey(demoConnector?.api_key || "");
+    setFormError(
+      demoConnector?.api_key
+        ? null
+        : "Run supabase/migrations/20261206_supabase_hms_and_api_integration_datasets.sql in Supabase SQL Editor to seed the Demo HMS API key."
+    );
   };
 
   const handleRefreshAll = async () => {
@@ -183,10 +202,13 @@ export default function HospitalIntegrationsPage() {
     );
   }
 
+  const demoEndpointPath = demoConnector?.endpoint_path || DEMO_HMS_ENDPOINT_PATH;
   const fullDemoUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}${DEMO_HMS_ENDPOINT_PATH}`
-      : DEMO_HMS_ENDPOINT_PATH;
+      ? demoEndpointPath.startsWith("http")
+        ? demoEndpointPath
+        : `${window.location.origin}${demoEndpointPath}`
+      : demoEndpointPath;
 
   return (
     <div className="space-y-5 max-w-2xl mx-auto">
@@ -266,17 +288,26 @@ export default function HospitalIntegrationsPage() {
 
           <div className="flex items-center justify-between gap-2 bg-[#F5F9FE] border border-[#DCE7F2] rounded-xl px-3 py-2">
             <div className="min-w-0">
-              <span className="text-[10px] font-bold text-[#64748B] uppercase block">HMS API Key (x-hms-api-key)</span>
-              <code className="font-mono text-[11px] text-[#172B45] break-all">{DEMO_HMS_API_KEY}</code>
+              <span className="text-[10px] font-bold text-[#64748B] uppercase block">
+                HMS API Key (x-hms-api-key · Stored in Supabase)
+              </span>
+              <code className="font-mono text-[11px] text-[#172B45] break-all">
+                {demoConnector?.api_key ||
+                  (demoConfigMissing
+                    ? "Run 20261206_supabase_hms_and_api_integration_datasets.sql in Supabase"
+                    : "Loading from Supabase...")}
+              </code>
             </div>
-            <button
-              type="button"
-              onClick={() => copyValue("key", DEMO_HMS_API_KEY)}
-              className="p-1.5 rounded-lg hover:bg-[#EAF3FC] text-[#2878C8] shrink-0"
-              title="Copy API Key"
-            >
-              {copiedField === "key" ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-            </button>
+            {demoConnector?.api_key && (
+              <button
+                type="button"
+                onClick={() => copyValue("key", demoConnector.api_key)}
+                className="p-1.5 rounded-lg hover:bg-[#EAF3FC] text-[#2878C8] shrink-0"
+                title="Copy API Key"
+              >
+                {copiedField === "key" ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -458,7 +489,7 @@ export default function HospitalIntegrationsPage() {
               required
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
-              placeholder={DEMO_HMS_API_KEY}
+              placeholder={demoConnector?.api_key || "Enter x-hms-api-key from Supabase"}
               className="w-full bg-[#F5F9FE] border border-[#DCE7F2] rounded-xl px-3 py-2.5 font-mono text-[#172B45] focus:border-[#2878C8] focus:outline-none"
             />
           </div>
